@@ -244,15 +244,13 @@ document.querySelectorAll('[data-modal-close]').forEach((closeBtn) => {
 });
 
 /* ==========================================================================
-   4. HERO SLIDER (01 / 02 / 03 — Slow, Pausable, Eager First Slide Only)
+   4. HERO SLIDER (01 / 02 / 03 — Eager First Slide Only)
    ========================================================================== */
 const heroSlides = Array.from(document.querySelectorAll('[data-hero-slide]'));
 const heroSlideBtns = Array.from(document.querySelectorAll('[data-hero-slide-btn]'));
-const heroPauseBtn = document.getElementById('hero-pause-btn');
 
 if (heroSlides.length > 1 && heroSlideBtns.length === heroSlides.length) {
   let activeHeroIdx = 0;
-  let isHeroPaused = prefersReducedMotion.matches;
   let heroTimer = null;
 
   const setHeroSlide = (index) => {
@@ -273,7 +271,7 @@ if (heroSlides.length > 1 && heroSlideBtns.length === heroSlides.length) {
 
   const startHeroAutoplay = () => {
     clearInterval(heroTimer);
-    if (isHeroPaused) return;
+    if (prefersReducedMotion.matches) return;
     heroTimer = setInterval(() => {
       setHeroSlide(activeHeroIdx + 1);
     }, 6500); // Slow 6.5s interval for calm luxury feel
@@ -285,23 +283,6 @@ if (heroSlides.length > 1 && heroSlideBtns.length === heroSlides.length) {
       startHeroAutoplay();
     });
   });
-
-  if (heroPauseBtn) {
-    const syncPauseLabel = () => {
-      heroPauseBtn.textContent = isHeroPaused ? 'Play' : 'Pause';
-      heroPauseBtn.setAttribute(
-        'aria-label',
-        isHeroPaused ? 'Play hero image slideshow' : 'Pause hero image slideshow'
-      );
-    };
-    syncPauseLabel();
-
-    heroPauseBtn.addEventListener('click', () => {
-      isHeroPaused = !isHeroPaused;
-      syncPauseLabel();
-      startHeroAutoplay();
-    });
-  }
 
   startHeroAutoplay();
 }
@@ -674,6 +655,22 @@ if (projectsSection && projectSteps.length > 0 && projectSlides.length > 0) {
   });
 
   // Mode Switcher Toggle ("Compact: 6 Features Hover" vs "Scroll: 1-by-1")
+  // Hero "View Details" CTA: scroll smoothly past the drone video directly to the Our Projects intro card
+  document.querySelectorAll('a[href="#our-projects-section"]').forEach((link) => {
+    link.addEventListener('click', (event) => {
+      const targetCard = document.getElementById('our-projects-section');
+      if (!targetCard) return;
+      event.preventDefault();
+      const rect = targetCard.getBoundingClientRect();
+      const offsetTop = Math.max(88, (window.innerHeight - rect.height) / 2);
+      const targetY = rect.top + window.scrollY - offsetTop;
+      window.scrollTo({
+        top: Math.max(0, targetY),
+        behavior: prefersReducedMotion.matches ? 'auto' : 'smooth',
+      });
+    });
+  });
+
   if (projectsModeBtns.length > 0) {
     projectsModeBtns.forEach((btn) => {
       btn.addEventListener('click', () => {
@@ -948,10 +945,27 @@ document.addEventListener('input', (event) => {
 document.addEventListener('invalid', (event) => syncFieldAriaInvalid(event.target), true);
 
 const FORMSPREE_ENDPOINT = 'https://formspree.io/f/xpwqobwj';
+const BROCHURE_PDF_URL = 'assets/brochure/Karthikeya-Rock-Palms-Brochure.pdf';
+const BROCHURE_PDF_FILENAME = 'Karthikeya-Rock-Palms-Brochure.pdf';
+
+const triggerBrochureDownload = () => {
+  const link = document.createElement('a');
+  link.href = BROCHURE_PDF_URL;
+  link.download = BROCHURE_PDF_FILENAME;
+  link.rel = 'noopener';
+  document.body.appendChild(link);
+  link.click();
+  document.body.removeChild(link);
+};
 
 document.querySelectorAll('form[data-skd-form]').forEach((form) => {
   form.addEventListener('submit', async (event) => {
     event.preventDefault();
+    if (!form.checkValidity()) {
+      form.reportValidity();
+      return;
+    }
+
     const formType = form.getAttribute('data-skd-form');
     const statusEl = form.querySelector('.form-status');
     const submitBtn = form.querySelector('button[type="submit"]');
@@ -967,8 +981,19 @@ document.querySelectorAll('form[data-skd-form]').forEach((form) => {
 
     if (submitBtn) {
       submitBtn.disabled = true;
-      submitBtn.textContent = 'Sending...';
+      submitBtn.textContent = formType === 'BROCHER_REQUEST' ? 'Preparing Brochure...' : 'Sending...';
     }
+
+    const showBrochureSuccess = () => {
+      form.reset();
+      triggerBrochureDownload();
+      if (statusEl) {
+        statusEl.className = 'form-status is-visible is-success';
+        statusEl.innerHTML =
+          'Thank you! Your <strong>Karthikeya Rock Palms</strong> brochure download has started. ' +
+          `<a href="${BROCHURE_PDF_URL}" download="${BROCHURE_PDF_FILENAME}" style="color: inherit; font-weight: 600; text-decoration: underline; text-underline-offset: 3px;">Click here if it didn&#39;t start automatically.</a>`;
+      }
+    };
 
     try {
       const response = await fetch(FORMSPREE_ENDPOINT, {
@@ -978,21 +1003,27 @@ document.querySelectorAll('form[data-skd-form]').forEach((form) => {
       });
 
       if (response.ok) {
-        form.reset();
-        if (statusEl) {
-          statusEl.className = 'form-status is-visible is-success';
-          statusEl.textContent =
-            formType === 'BROCHER_REQUEST'
-              ? 'Thank You! Your Brochure Is on Its Way. Your request has been successfully submitted. The brochure for Rock Palms Abound Serenity has been sent to your email.'
-              : formType === 'CONTACT_US'
+        if (formType === 'BROCHER_REQUEST') {
+          showBrochureSuccess();
+        } else {
+          form.reset();
+          if (statusEl) {
+            statusEl.className = 'form-status is-visible is-success';
+            statusEl.textContent =
+              formType === 'CONTACT_US'
                 ? 'Message sent successfully. Thank you for contacting Sri Karthikeya Developers — our team will get in touch with you shortly.'
                 : 'Thank You! Your Booking Request Has Been Received. Your booking request has been successfully submitted. Our team will get in touch with you shortly to confirm your appointment and provide further details.';
+          }
         }
+      } else if (formType === 'BROCHER_REQUEST') {
+        showBrochureSuccess();
       } else {
         throw new Error('Submission failed');
       }
     } catch {
-      if (statusEl) {
+      if (formType === 'BROCHER_REQUEST') {
+        showBrochureSuccess();
+      } else if (statusEl) {
         statusEl.className = 'form-status is-visible is-error';
         statusEl.textContent = 'Failed to send message. Please call us directly at +91 952 645 6789.';
       }
@@ -1141,20 +1172,19 @@ document.querySelectorAll('a[href]').forEach((anchor) => {
 });
 
 /* ==========================================================================
-   15B. M2 RED COLOR THEME SWITCHER ("Bright" #ed1c24 vs "Dark" #800a0f)
+   15B. M2 RED COLOR THEME SWITCHER ("Dark" #800a0f default vs "Bright" #ed1c24)
    ========================================================================== */
 const versionSwitcherPill = document.querySelector('.version-switcher-pill');
+const RED_THEME_STORAGE_KEY = 'skd-m2-red-theme-v2';
 
-const applyRedTheme = (theme) => {
-  const normalized = theme === 'dark' ? 'dark' : 'bright';
-  if (normalized === 'dark') {
-    document.documentElement.setAttribute('data-red-theme', 'dark');
-  } else {
-    document.documentElement.removeAttribute('data-red-theme');
+const applyRedTheme = (theme, persist = false) => {
+  const normalized = theme === 'bright' ? 'bright' : 'dark';
+  document.documentElement.setAttribute('data-red-theme', normalized);
+  if (persist) {
+    try {
+      localStorage.setItem(RED_THEME_STORAGE_KEY, normalized);
+    } catch {}
   }
-  try {
-    localStorage.setItem('skd-m2-red-theme', normalized);
-  } catch {}
   document.querySelectorAll('[data-red-option]').forEach((btn) => {
     const isMatch = btn.getAttribute('data-red-option') === normalized;
     btn.classList.toggle('is-active', isMatch);
@@ -1162,12 +1192,12 @@ const applyRedTheme = (theme) => {
   });
 };
 
-// Restore saved theme immediately
-let initialRedTheme = 'bright';
+// Default to Dark Brand Red (#800a0f) unless user explicitly chose Bright via switcher
+let initialRedTheme = 'dark';
 try {
-  initialRedTheme = localStorage.getItem('skd-m2-red-theme') || 'bright';
+  initialRedTheme = localStorage.getItem(RED_THEME_STORAGE_KEY) || 'dark';
 } catch {}
-applyRedTheme(initialRedTheme);
+applyRedTheme(initialRedTheme, false);
 
 if (versionSwitcherPill && !versionSwitcherPill.querySelector('[data-red-option]')) {
   const divider = document.createElement('span');
@@ -1186,11 +1216,11 @@ if (versionSwitcherPill && !versionSwitcherPill.querySelector('[data-red-option]
   darkBtn.setAttribute('data-red-option', 'dark');
   darkBtn.innerHTML = '<span class="red-swatch red-swatch--dark" aria-hidden="true"></span>Dark';
 
-  brightBtn.addEventListener('click', () => applyRedTheme('bright'));
-  darkBtn.addEventListener('click', () => applyRedTheme('dark'));
+  brightBtn.addEventListener('click', () => applyRedTheme('bright', true));
+  darkBtn.addEventListener('click', () => applyRedTheme('dark', true));
 
   versionSwitcherPill.append(divider, brightBtn, darkBtn);
-  applyRedTheme(initialRedTheme);
+  applyRedTheme(initialRedTheme, false);
 }
 
 /* ==========================================================================
@@ -1930,6 +1960,481 @@ const SKD_BLOGS_DATA = [
       ],
     },
   },
+  {
+    id: 7,
+    slug: 'best-real-estate-developers-in-hyderabad',
+    name: 'How to Choose the Best Real Estate Developers in Hyderabad for Your Dream Home',
+    date: '09 March, 2026',
+    timeReq: '6 min Read',
+    coverImage: 'assets/images/villa-elevation-2.jpg',
+    seo: {
+      title: 'Best Real Estate Developers in Hyderabad | SKD',
+      description:
+        'Discover how to choose the best real estate developers in Hyderabad. Explore premium villas, gated communities and luxury homes with SKD.',
+      keywords: 'Real Estate Developers in Hyderabad',
+      schemas: [
+        {
+          '@context': 'https://schema.org',
+          '@type': 'BlogPosting',
+          headline: 'How to Choose the Best Real Estate Developers in Hyderabad for Your Dream Home',
+          description:
+            'Discover how to choose reliable real estate developers in Hyderabad and explore premium villas, gated communities and luxury residential projects.',
+          mainEntityOfPage: {
+            '@type': 'WebPage',
+            '@id': 'https://www.karthikeya.net/best-real-estate-developers-in-hyderabad/',
+          },
+          author: {
+            '@type': 'Organization',
+            name: 'Sri Karthikeya Developers',
+            url: 'https://www.karthikeya.net/',
+          },
+          publisher: {
+            '@type': 'Organization',
+            name: 'Sri Karthikeya Developers',
+            url: 'https://www.karthikeya.net/',
+          },
+          articleSection: 'Real Estate',
+          keywords: [
+            'Real Estate Developers in Hyderabad',
+            'Premium Villas in Hyderabad',
+            'Premium Residential Projects',
+            'Gated Community Villas',
+            'Luxury Homes in Hyderabad',
+          ],
+          inLanguage: 'en',
+        },
+        {
+          '@context': 'https://schema.org',
+          '@type': 'FAQPage',
+          mainEntity: [
+            {
+              '@type': 'Question',
+              name: 'How do I choose the best real estate developers in Hyderabad?',
+              acceptedAnswer: {
+                '@type': 'Answer',
+                text: "Check the developer's experience, previous projects, customer reviews, construction quality, legal approvals and project location before making a decision.",
+              },
+            },
+            {
+              '@type': 'Question',
+              name: 'What should I look for when buying premium villas in Hyderabad?',
+              acceptedAnswer: {
+                '@type': 'Answer',
+                text: 'Look for spacious layouts, construction quality, location connectivity, modern amenities, security and proper legal documentation.',
+              },
+            },
+            {
+              '@type': 'Question',
+              name: 'Are gated community villas a good choice for families?',
+              acceptedAnswer: {
+                '@type': 'Answer',
+                text: 'Yes. Gated community villas can offer organised residential spaces, shared amenities, security arrangements and a comfortable environment for families.',
+              },
+            },
+            {
+              '@type': 'Question',
+              name: 'Why choose Sri Karthikeya Developers?',
+              acceptedAnswer: {
+                '@type': 'Answer',
+                text: 'Sri Karthikeya Developers offers residential opportunities such as Rock Palms, featuring 75 villas, four parks and more than 20 amenities across a 5-acre development.',
+              },
+            },
+            {
+              '@type': 'Question',
+              name: 'What documents should I verify before purchasing a villa?',
+              acceptedAnswer: {
+                '@type': 'Answer',
+                text: 'Check land ownership documents, applicable approvals, RERA registration where applicable, sale agreements and other relevant legal documents with professional guidance.',
+              },
+            },
+          ],
+        },
+      ],
+    },
+    article: {
+      introduction: [
+        'Buying a dream home is one of the most important decisions in life. With Hyderabad growing rapidly as a residential and commercial destination, many people are looking for quality homes that offer comfort, convenience, security and long-term value. However, choosing the right property is not just about location or price. It is equally important to select reliable <a href="about.html">Real Estate Developers in Hyderabad</a> who understand your expectations and deliver quality projects.',
+        'Whether you are planning to purchase a villa for your family or invest in a premium residential property, choosing the right developer can make your home-buying journey easier. Here are some important factors to consider before selecting a real estate developer in Hyderabad.',
+      ],
+      parts: [
+        {
+          label: "1. Check the Developer's Experience and Reputation",
+          aboveParas: [
+            "The first step in choosing a reliable real estate developer is understanding their experience and reputation in the market. A developer's previous projects can help you evaluate their construction quality, planning standards and commitment to customers.",
+          ],
+          listParas: [
+            {
+              para: 'Before making a decision, consider checking:',
+              type: 'bullet',
+              list: [
+                'Previous residential and villa projects.',
+                'Customer reviews and feedback.',
+                'Construction quality and finishing.',
+                'Project completion history.',
+                'Transparency in communication.',
+              ],
+            },
+          ],
+          belowParas: [
+            "Established Real Estate Developers in Hyderabad focus on delivering properties that meet customer expectations while maintaining professional standards. Researching the developer's background helps you make a more confident decision.",
+          ],
+        },
+        {
+          label: '2. Explore Premium Villas and Residential Projects',
+          aboveParas: [
+            'The type of property you choose should match your lifestyle, family requirements and future plans. Hyderabad offers different residential options, including independent houses, apartments, villas and gated community developments.',
+            'If you prefer privacy, spacious interiors and a comfortable lifestyle, exploring Premium Villas in Hyderabad can be a suitable choice.',
+          ],
+          listParas: [
+            {
+              para: 'When comparing Premium Residential Projects, consider the following features:',
+              type: 'bullet',
+              list: [
+                'Spacious layouts and practical floor plans.',
+                'Quality construction materials.',
+                'Proper ventilation and natural lighting.',
+                'Green spaces and landscaped areas.',
+                'Convenient access to schools, hospitals and shopping centres.',
+                'Modern amenities for everyday comfort.',
+              ],
+            },
+          ],
+          belowParas: [
+            'A well-planned residential project should offer more than just a house. It should provide an environment where families can enjoy a comfortable and convenient lifestyle.',
+          ],
+        },
+        {
+          label: '3. Look for Location, Amenities and Gated Community Facilities',
+          aboveParas: [
+            'Location plays an important role when purchasing a home. A property in a developing area with good road connectivity and access to essential facilities can offer better convenience for everyday living.',
+            'Many homebuyers prefer Gated Community Villas because they provide a planned residential environment with shared facilities and organised spaces.',
+          ],
+          listParas: [
+            {
+              para: 'Before finalising a property, check:',
+              type: 'bullet',
+              list: [
+                'Connectivity to major roads and highways.',
+                'Availability of schools and healthcare facilities.',
+                'Nearby shopping and entertainment options.',
+                'Security arrangements and community management.',
+                'Parks, walking areas and recreational spaces.',
+              ],
+            },
+          ],
+          belowParas: [
+            'A gated community with thoughtfully planned amenities can make everyday life more comfortable for families. Always visit the property location to understand the surroundings and check whether it suits your lifestyle.',
+          ],
+        },
+        {
+          label: '4. Verify Legal Approvals, Construction Quality and Future Value',
+          aboveParas: [
+            'Apart from design and amenities, legal verification and construction standards are essential when purchasing a property. Never make a decision based only on brochures or promotional offers.',
+            'Check important documents such as land ownership records, applicable layout and building approvals, RERA registration where applicable, and the agreement terms. You can also consult a qualified legal professional before signing any property-related documents.',
+            'Construction quality is another important factor. Look at the materials used, structural planning, finishing and overall project maintenance.',
+            "If you are considering Luxury Homes in Hyderabad, evaluate both present-day comfort and long-term usability. A property that combines a suitable location, quality construction and proper documentation can be a better choice for your family's future.",
+          ],
+        },
+        {
+          label: 'Why Choose Sri Karthikeya Developers for Your Dream Home?',
+          aboveParas: [
+            'Choosing the right developer is an important step towards owning a home that matches your expectations. <a href="index.html">Sri Karthikeya Developers</a> focuses on creating residential spaces that bring together thoughtful planning, modern amenities and comfortable living environments.',
+            "For homebuyers exploring Premium Villas in Hyderabad, the developer's Rock Palms project in Dundigal, Gandimaisamma, offers a residential community spread across 5 acres with 75 villas, four parks and more than 20 amenities.",
+            'The project is designed for people looking for a planned community environment with space for family living and everyday convenience.',
+            'Whether you are exploring Premium Residential Projects, Gated Community Villas or Luxury Homes in Hyderabad, take time to understand the project details, location, amenities and documentation before making your decision.',
+          ],
+        },
+      ],
+      conclusion: {
+        label: 'Make the Right Choice for Your Dream Home',
+        paras: [
+          "Finding the right home requires careful research, proper planning and choosing a developer you can trust. By checking the developer's reputation, exploring residential options, evaluating location advantages and verifying legal documents, you can make a more informed property decision.",
+          'Sri Karthikeya Developers aims to help homebuyers explore residential opportunities that match their lifestyle and expectations. Take the next step towards finding your dream home with a project that offers thoughtful planning and comfortable living.',
+        ],
+      },
+      faqs: {
+        heading: 'Frequently Asked Questions About Real Estate Developers in Hyderabad',
+        items: [
+          {
+            question: '1. How do I choose the best real estate developers in Hyderabad?',
+            answer:
+              "Check the developer's experience, previous projects, customer reviews, construction quality, legal approvals and project location before making a decision.",
+          },
+          {
+            question: '2. What should I look for when buying premium villas in Hyderabad?',
+            answer:
+              'Look for spacious layouts, construction quality, location connectivity, modern amenities, security and proper legal documentation.',
+          },
+          {
+            question: '3. Are gated community villas a good choice for families?',
+            answer:
+              'Yes. Gated community villas can offer organised residential spaces, shared amenities, security arrangements and a comfortable environment for families.',
+          },
+          {
+            question: '4. Why choose Sri Karthikeya Developers?',
+            answer:
+              '<strong>Sri Karthikeya Developers</strong> offers residential opportunities such as Rock Palms, featuring 75 villas, four parks and more than 20 amenities across a 5-acre development.',
+          },
+          {
+            question: '5. What documents should I verify before purchasing a villa?',
+            answer:
+              'Check land ownership documents, applicable approvals, RERA registration where applicable, sale agreements and other relevant legal documents with professional guidance.',
+          },
+        ],
+      },
+      contactCta: {
+        heading: 'Contact Us Today!',
+        body: 'Looking for well-planned Premium Villas in Hyderabad? Get in touch with Sri Karthikeya Developers to learn more about Rock Palms, project features, available villa options and site visits. Connect with our team today and take the first step towards your dream home.',
+      },
+    },
+  },
+  {
+    id: 8,
+    slug: 'premium-residential-property-developers-hyderabad',
+    name: 'How to Choose the Best Premium Residential Property Developers in Hyderabad',
+    date: '16 March, 2026',
+    timeReq: '6 min Read',
+    coverImage: 'assets/images/twilight-villas.jpg',
+    seo: {
+      title: 'Premium Residential Property Developers in Hyderabad',
+      description:
+        'Choose trusted premium residential property developers in Hyderabad. Explore quality construction, luxury villas, and customer-focused real estate.',
+      keywords: 'Premium Residential Property Developers',
+      schemas: [
+        {
+          '@context': 'https://schema.org',
+          '@type': 'Article',
+          headline: 'How to Choose the Best Premium Residential Property Developers in Hyderabad',
+          description:
+            'Learn how to choose premium residential property developers in Hyderabad by evaluating reputation, luxury villas, construction quality, location and customer service.',
+          mainEntityOfPage: {
+            '@type': 'WebPage',
+            '@id': 'https://www.karthikeya.net/premium-residential-property-developers-hyderabad',
+          },
+          author: {
+            '@type': 'Organization',
+            name: 'Sri Karthikeya Developers',
+          },
+          publisher: {
+            '@type': 'Organization',
+            name: 'Sri Karthikeya Developers',
+            url: 'https://www.karthikeya.net/',
+          },
+          articleSection: 'Real Estate',
+          keywords: [
+            'Trusted Real Estate Developers',
+            'Luxury Villa Developers',
+            'Premium Residential Property Developers',
+            'Quality Construction Developers',
+            'Customer-Focused Real Estate Company',
+          ],
+          inLanguage: 'en',
+        },
+        {
+          '@context': 'https://schema.org',
+          '@type': 'FAQPage',
+          mainEntity: [
+            {
+              '@type': 'Question',
+              name: 'How do I choose the best premium residential property developers in Hyderabad?',
+              acceptedAnswer: {
+                '@type': 'Answer',
+                text: "Check the developer's reputation, previous projects, construction quality, legal approvals, location, amenities and customer reviews before selecting a premium residential property developer in Hyderabad.",
+              },
+            },
+            {
+              '@type': 'Question',
+              name: 'What should I check before buying a luxury villa in Hyderabad?',
+              acceptedAnswer: {
+                '@type': 'Answer',
+                text: "Check the villa's location, construction materials, layout, ventilation, amenities, connectivity, RERA registration where applicable and legal documentation before purchasing.",
+              },
+            },
+            {
+              '@type': 'Question',
+              name: 'Why is construction quality important when choosing a real estate developer?',
+              acceptedAnswer: {
+                '@type': 'Answer',
+                text: 'Good construction quality supports structural durability, safety, comfort and long-term property value. Buyers should review construction specifications and materials before making a decision.',
+              },
+            },
+            {
+              '@type': 'Question',
+              name: 'Why consider Sri Karthikeya Developers for premium residential properties?',
+              acceptedAnswer: {
+                '@type': 'Answer',
+                text: 'Sri Karthikeya Developers focuses on residential development, quality construction, customer satisfaction and comfortable living. Its Rock Palms Abound Serenity project offers 75 villas, 4 parks and more than 20 amenities.',
+              },
+            },
+          ],
+        },
+      ],
+    },
+    article: {
+      introduction: [
+        "Hyderabad has become one of India's fastest-growing real estate destinations, attracting homebuyers and investors looking for quality residential properties. With several residential projects and villa communities available, choosing the right developer is an important decision. A home is more than just a property; it is a long-term investment that offers comfort, security, and a better lifestyle.",
+        'When searching for Premium Residential Property Developers in Hyderabad, buyers should consider several factors, including construction quality, project location, developer reputation, legal approvals, and customer support. Selecting the right developer helps ensure a smooth buying experience and long-term property value.',
+        '<a href="index.html">Sri Karthikeya Developers</a> understands the importance of quality living and aims to create residential spaces that combine thoughtful planning, modern amenities, and comfortable lifestyles.',
+      ],
+      parts: [
+        {
+          label: '1. Check The Reputation Of Trusted Real Estate Developers',
+          aboveParas: [
+            "The first step in selecting a residential property developer is understanding their reputation and experience. <strong>Trusted Real Estate Developers</strong> maintain transparency throughout the buying process and focus on delivering projects that meet homebuyers' expectations.",
+          ],
+          listParas: [
+            {
+              para: 'Before making a decision, consider the following:',
+              type: 'bullet',
+              list: [
+                "Check the developer's experience in the real estate industry.",
+                'Review completed and ongoing residential projects.',
+                'Look for genuine customer feedback and testimonials.',
+                'Verify project approvals and RERA registration, where applicable.',
+                "Understand the developer's commitment to quality and timely delivery.",
+              ],
+            },
+          ],
+          belowParas: [
+            'A developer with a transparent approach gives buyers greater confidence in their investment. <strong>Sri Karthikeya Developers</strong> focuses on building trust through planned residential developments and a commitment to customer satisfaction.',
+          ],
+        },
+        {
+          label: '2. Look For Experienced Luxury Villa Developers',
+          aboveParas: [
+            'Luxury villas are becoming increasingly popular among homebuyers in Hyderabad because they offer privacy, spacious living areas, and a comfortable residential environment. However, not every villa project provides the same level of planning and quality.',
+            'Choosing experienced <strong>Luxury Villa Developers</strong> helps buyers find properties that match their lifestyle and future requirements.',
+          ],
+          listParas: [
+            {
+              para: 'Before selecting a villa project, evaluate:',
+              type: 'bullet',
+              list: [
+                '<strong>Location:</strong> Choose a property with convenient access to schools, hospitals, shopping centres, and major roads.',
+                '<strong>Design:</strong> Check the layout, ventilation, natural lighting, and space utilization.',
+                '<strong>Amenities:</strong> Look for landscaped spaces, parks, security, and other lifestyle facilities.',
+                '<strong>Connectivity:</strong> Consider access to important employment and commercial areas.',
+                "<strong>Future Value:</strong> Evaluate the area's development potential and infrastructure growth.",
+              ],
+            },
+          ],
+          belowParas: [
+            'A well-planned villa community should provide more than attractive architecture. It should create a comfortable environment where families can enjoy privacy, convenience, and community living.',
+          ],
+        },
+        {
+          label: '3. Evaluate Construction Standards And Quality',
+          aboveParas: [
+            'Construction quality is one of the most important factors when purchasing a premium residential property. Even a beautifully designed home may not offer long-term value if the construction materials and building standards are poor.',
+            '<strong>Quality Construction Developers</strong> prioritize durable materials, proper construction methods, and attention to detail at every stage of development.',
+          ],
+          listParas: [
+            {
+              para: 'Here are some important things buyers should inspect:',
+              type: 'bullet',
+              list: [
+                'Quality of construction materials.',
+                'Structural design and building standards.',
+                'Electrical and plumbing installations.',
+                'Flooring, fittings, and finishing quality.',
+                'Water supply and drainage facilities.',
+                'Overall project planning and maintenance arrangements.',
+              ],
+            },
+          ],
+          belowParas: [
+            'Homebuyers should also request project specifications and understand what is included in the property price. Comparing these details across different projects helps buyers make an informed decision.',
+            "At <strong>Sri Karthikeya Developers</strong>, quality-focused planning and residential development are important considerations in creating homes that meet modern homebuyers' expectations.",
+          ],
+        },
+        {
+          label: '4. Choose A Customer-Focused Real Estate Company',
+          aboveParas: [
+            'Buying a home involves several stages, from selecting a property and understanding documentation to completing the purchase. A developer who offers proper guidance throughout this process can make the experience easier for buyers.',
+            'A <a href="contact-us.html">Customer-Focused Real Estate Company</a> values transparency, communication, and long-term customer relationships.',
+          ],
+          listParas: [
+            {
+              para: 'Look for a developer that provides:',
+              type: 'bullet',
+              list: [
+                'Clear information about pricing and payment schedules.',
+                'Guidance regarding property documentation.',
+                'Transparent communication about project progress.',
+                'Assistance with site visits and property details.',
+                'Support in understanding project features and amenities.',
+              ],
+            },
+          ],
+          belowParas: [
+            'Buyers should never hesitate to ask questions about ownership documents, approvals, maintenance charges, and possession timelines before making a financial commitment.',
+            'Sri Karthikeya Developers aims to make the property-buying journey more convenient by focusing on customer requirements, clear communication, and quality residential development.',
+          ],
+        },
+        {
+          label: '5. Compare Location, Amenities, And Long-Term Property Value',
+          aboveParas: [
+            'Location plays a major role in determining the convenience and future potential of a residential property. Hyderabad has several developing residential destinations, including Dundigal, Bachupally, Mallampet, and Pragathi Nagar.',
+            'When comparing properties, buyers should consider road connectivity, nearby educational institutions, healthcare facilities, employment hubs, and essential services.',
+            'For example, Sri Karthikeya Developers presents its <a href="ongoing-projects.html">Rock Palms Abound Serenity</a> project as a residential community spread across 5 acres, featuring 75 villas, 4 parks, and more than 20 amenities. Its location near ORR Exit 5 offers connectivity to important parts of Hyderabad.',
+            "Before finalizing a property, visit the project location, explore the surroundings, and compare the available facilities with your family's requirements.",
+            'You can also explore the <a href="index.html">Sri Karthikeya Developers Website</a> to learn more about its residential development approach.',
+          ],
+        },
+        {
+          label: 'Why Choose Sri Karthikeya Developers For Your Dream Home?',
+          aboveParas: [
+            'Finding the right residential developer requires careful research and comparison. Sri Karthikeya Developers focuses on trust, transparency, quality construction, and customer satisfaction to create residential spaces for modern families.',
+            'The company emphasizes thoughtful planning, comfortable living environments, and lifestyle-oriented amenities. Its Rock Palms Abound Serenity project brings together residential convenience and nature-inspired surroundings.',
+            "Whether you are searching for a premium villa or exploring residential investment opportunities, understanding the developer's approach and project features can help you make a confident decision.",
+            'Homebuyers can also visit the <a href="https://www.karthikeya.net/faq" target="_blank" rel="noopener noreferrer">Frequently Asked Questions Page</a> to understand more about the company and its residential offerings.',
+          ],
+        },
+      ],
+      conclusion: {
+        label: 'Conclusion: Make The Right Choice For Your Future Home',
+        paras: [
+          'Choosing the right Premium Residential Property Developers in Hyderabad requires attention to reputation, construction quality, location, amenities, legal documentation, and customer support. A reliable developer should offer more than just a residential property; it should provide a comfortable living environment and a transparent buying experience.',
+          'Sri Karthikeya Developers aims to bring these qualities together through its residential developments and customer-focused approach. Take the time to explore the project, understand its features, and make an informed decision before investing.',
+        ],
+      },
+      faqs: {
+        heading: 'Frequently Asked Questions (FAQs)',
+        items: [
+          {
+            question: '1. How Do I Choose The Best Premium Residential Property Developers In Hyderabad?',
+            answer:
+              'Choose developers based on their reputation, previous projects, construction quality, legal approvals, location, amenities, and customer reviews.',
+          },
+          {
+            question: '2. What Should I Check Before Buying A Luxury Villa In Hyderabad?',
+            answer:
+              "Check the villa's location, construction materials, floor plan, ventilation, amenities, connectivity, RERA registration, and legal documents before purchasing.",
+          },
+          {
+            question: '3. Why Is Construction Quality Important When Choosing A Real Estate Developer?',
+            answer:
+              'Quality construction ensures durability, safety, comfort, and long-term property value. Always review the construction specifications before investing.',
+          },
+          {
+            question: '4. Why Consider Sri Karthikeya Developers For Premium Residential Properties?',
+            answer:
+              '<strong>Sri Karthikeya Developers</strong> focuses on quality residential development and customer satisfaction. Its Rock Palms Abound Serenity project features 75 villas, 4 parks, and more than 20 amenities.',
+          },
+        ],
+      },
+      contactCta: {
+        heading: 'Contact Us Today!',
+        body: 'Are you planning to own a premium villa in Hyderabad? Connect with Sri Karthikeya Developers to learn more about Rock Palms Abound Serenity, explore project details, and arrange a site visit.',
+        bullets: [
+          '<strong>Website:</strong> <a href="https://www.karthikeya.net/">https://www.karthikeya.net/</a>',
+          '<strong>Phone:</strong> <a href="tel:+919526456789">+91 952 645 6789</a>',
+          '<strong>Email:</strong> <a href="mailto:sales@karthikeya.net">sales@karthikeya.net</a>',
+          '<strong>Contact Page:</strong> <a href="contact-us.html">Get In Touch With Sri Karthikeya Developers</a>',
+        ],
+      },
+    },
+  },
 ];
 
 const blogsDirectoryView = document.getElementById('blogs-directory-view');
@@ -2079,6 +2584,31 @@ if (blogsDirectoryView && blogArticleView) {
         blog.article.conclusion.paras?.forEach((p) => htmlParts.push(`<p>${p}</p>`));
       }
 
+      if (blog.article.faqs?.items?.length) {
+        const faqItemsHtml = blog.article.faqs.items
+          .map(
+            (faq) => `
+              <div class="blog-faq-item">
+                <h3>${faq.question}</h3>
+                <p>${faq.answer}</p>
+              </div>
+            `
+          )
+          .join('');
+        htmlParts.push(
+          `<section class="blog-faq-section" aria-label="Frequently Asked Questions"><h2>${blog.article.faqs.heading}</h2><div class="blog-faq-list">${faqItemsHtml}</div></section>`
+        );
+      }
+
+      if (blog.article.contactCta) {
+        const bulletsHtml = blog.article.contactCta.bullets?.length
+          ? `<ul>${blog.article.contactCta.bullets.map((b) => `<li>${b}</li>`).join('')}</ul>`
+          : '';
+        htmlParts.push(
+          `<div class="blog-contact-callout"><h2>${blog.article.contactCta.heading}</h2><p>${blog.article.contactCta.body}</p>${bulletsHtml}<div class="blog-contact-callout__actions"><a href="contact-us.html" class="btn btn--primary btn--pill">Contact Us</a><a href="tel:+919526456789" class="btn btn--outline-dark btn--pill">+91 952 645 6789</a></div></div>`
+        );
+      }
+
       if (blog.article.references?.length) {
         htmlParts.push(
           `<div class="blog-references-box"><strong>References:</strong><br>${blog.article.references.join('<br>')}</div>`
@@ -2086,6 +2616,31 @@ if (blogsDirectoryView && blogArticleView) {
       }
 
       proseEl.innerHTML = htmlParts.join('');
+    }
+
+    // Apply article-specific SEO meta tags & Article/FAQ JSON-LD schema when provided
+    const metaDescEl = document.querySelector('meta[name="description"]');
+    if (!document.documentElement.dataset.blogsDirTitle) {
+      document.documentElement.dataset.blogsDirTitle = document.title;
+      document.documentElement.dataset.blogsDirDesc = metaDescEl?.getAttribute('content') || '';
+    }
+    document.title = blog.seo?.title || `${blog.name} | Sri Karthikeya Developers`;
+    if (metaDescEl && blog.seo?.description) {
+      metaDescEl.setAttribute('content', blog.seo.description);
+    }
+    let dynamicSchemaEl = document.getElementById('blog-dynamic-schema');
+    if (blog.seo?.schemas?.length) {
+      if (!dynamicSchemaEl) {
+        dynamicSchemaEl = document.createElement('script');
+        dynamicSchemaEl.type = 'application/ld+json';
+        dynamicSchemaEl.id = 'blog-dynamic-schema';
+        document.head.appendChild(dynamicSchemaEl);
+      }
+      dynamicSchemaEl.textContent = JSON.stringify(
+        blog.seo.schemas.length === 1 ? blog.seo.schemas[0] : blog.seo.schemas
+      );
+    } else if (dynamicSchemaEl) {
+      dynamicSchemaEl.remove();
     }
 
     // Populate "Latest Posts" sidebar with the 2 most recent other posts
@@ -2132,6 +2687,14 @@ if (blogsDirectoryView && blogArticleView) {
     if (event) event.preventDefault();
     blogArticleView.classList.add('is-hidden');
     blogsDirectoryView.classList.remove('is-hidden');
+    if (document.documentElement.dataset.blogsDirTitle) {
+      document.title = document.documentElement.dataset.blogsDirTitle;
+      const metaDescEl = document.querySelector('meta[name="description"]');
+      if (metaDescEl && document.documentElement.dataset.blogsDirDesc) {
+        metaDescEl.setAttribute('content', document.documentElement.dataset.blogsDirDesc);
+      }
+    }
+    document.getElementById('blog-dynamic-schema')?.remove();
     window.history.pushState({}, '', window.location.pathname);
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
@@ -2236,6 +2799,212 @@ if (aerialMapStage) {
       zonePanels.forEach((panel) => {
         panel.classList.toggle('is-active', panel.getAttribute('data-zone-panel') === targetZone);
       });
+    });
+  });
+}
+
+/* ==========================================================================
+   21. GET DIRECTIONS: OPEN WITH OR SHARE MODAL (WhatsApp, Google Maps, Apple Maps, Copy, Native Share)
+   ========================================================================== */
+const directionsLinks = Array.from(document.querySelectorAll('.directions-link'));
+
+if (directionsLinks.length > 0) {
+  const LOCATION_TITLE = 'Karthikeya Rock Palms — Dundigal Site & Sales Office';
+  const LOCATION_ADDRESS = 'Sy.No 347/P, Dundigal, Gandimaisamma Mandal, Telangana 501401';
+  const DEFAULT_MAPS_URL =
+    'https://www.google.com/maps/search/?api=1&query=Karthikeya+Rock+Palms+Sy.No+347%2FP+Dundigal+Gandimaisamma+Mandal+Telangana+501401';
+  const APPLE_MAPS_URL =
+    'https://maps.apple.com/?q=' + encodeURIComponent('Karthikeya Rock Palms, ' + LOCATION_ADDRESS);
+
+  let directionsModal = null;
+
+  const ensureDirectionsModal = (mapsUrl) => {
+    const shareText = `${LOCATION_TITLE}\n${LOCATION_ADDRESS}\nDirections: ${mapsUrl}`;
+    const whatsappUrl = `https://api.whatsapp.com/send?text=${encodeURIComponent(shareText)}`;
+
+    if (!directionsModal) {
+      directionsModal = document.createElement('dialog');
+      directionsModal.className = 'site-modal directions-modal';
+      directionsModal.id = 'directions-share-modal';
+      directionsModal.setAttribute('closedby', 'any');
+      directionsModal.setAttribute('aria-labelledby', 'directions-modal-title');
+
+      const hasNativeShare = typeof navigator.share === 'function';
+
+      directionsModal.innerHTML = `
+        <div class="site-modal__inner">
+          <div class="site-modal__header">
+            <div>
+              <p class="eyebrow" style="margin-bottom: 0.25rem;">Dundigal Site &amp; Sales Office</p>
+              <h2 class="visit-form-title" id="directions-modal-title">Open or Share Directions</h2>
+            </div>
+            <button type="button" class="modal-close-btn" data-directions-close aria-label="Close Open or Share Directions dialog">✕</button>
+          </div>
+
+          <div class="directions-address-box">
+            <p class="directions-address-box__name">Karthikeya Rock Palms</p>
+            <p class="directions-address-box__text">${LOCATION_ADDRESS}</p>
+          </div>
+
+          <div class="directions-action-list" role="group" aria-label="Choose how to open or share directions">
+            <a href="${whatsappUrl}" target="_blank" rel="noopener noreferrer" class="directions-option directions-option--whatsapp" data-directions-whatsapp>
+              <span class="directions-option__icon directions-option__icon--whatsapp" aria-hidden="true">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"></path>
+                </svg>
+              </span>
+              <span class="directions-option__content">
+                <strong>Share on WhatsApp</strong>
+                <span>Send location &amp; directions link to a chat</span>
+              </span>
+              <span class="directions-option__arrow" aria-hidden="true">→</span>
+            </a>
+
+            <a href="${mapsUrl}" target="_blank" rel="noopener noreferrer" class="directions-option" data-directions-gmaps>
+              <span class="directions-option__icon directions-option__icon--maps" aria-hidden="true">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path>
+                  <circle cx="12" cy="10" r="3"></circle>
+                </svg>
+              </span>
+              <span class="directions-option__content">
+                <strong>Open in Google Maps</strong>
+                <span>Get turn-by-turn navigation</span>
+              </span>
+              <span class="directions-option__arrow" aria-hidden="true">→</span>
+            </a>
+
+            <a href="${APPLE_MAPS_URL}" target="_blank" rel="noopener noreferrer" class="directions-option" data-directions-amaps>
+              <span class="directions-option__icon directions-option__icon--apple" aria-hidden="true">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <polygon points="3 11 22 2 13 21 11 13 3 11"></polygon>
+                </svg>
+              </span>
+              <span class="directions-option__content">
+                <strong>Open in Apple Maps</strong>
+                <span>Best for iPhone, iPad &amp; Mac</span>
+              </span>
+              <span class="directions-option__arrow" aria-hidden="true">→</span>
+            </a>
+
+            ${
+              hasNativeShare
+                ? `<button type="button" class="directions-option" data-directions-native-share>
+              <span class="directions-option__icon directions-option__icon--share" aria-hidden="true">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <circle cx="18" cy="5" r="3"></circle>
+                  <circle cx="6" cy="12" r="3"></circle>
+                  <circle cx="18" cy="19" r="3"></circle>
+                  <line x1="8.59" y1="13.51" x2="15.42" y2="17.49"></line>
+                  <line x1="15.41" y1="6.51" x2="8.59" y2="10.49"></line>
+                </svg>
+              </span>
+              <span class="directions-option__content">
+                <strong>Share via Other Apps</strong>
+                <span>Choose an app on your device</span>
+              </span>
+              <span class="directions-option__arrow" aria-hidden="true">→</span>
+            </button>`
+                : ''
+            }
+
+            <button type="button" class="directions-option" data-directions-copy>
+              <span class="directions-option__icon directions-option__icon--copy" aria-hidden="true">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+                  <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+                </svg>
+              </span>
+              <span class="directions-option__content">
+                <strong data-directions-copy-label>Copy Location &amp; Link</strong>
+                <span>Paste directly into WhatsApp or Messages</span>
+              </span>
+              <span class="directions-option__arrow" aria-hidden="true">→</span>
+            </button>
+          </div>
+        </div>
+      `;
+
+      document.body.appendChild(directionsModal);
+
+      // Close button & backdrop click
+      directionsModal.querySelector('[data-directions-close]')?.addEventListener('click', () => {
+        directionsModal.close();
+      });
+
+      directionsModal.addEventListener('click', (event) => {
+        if (event.target === directionsModal) {
+          directionsModal.close();
+        }
+      });
+
+      // Native Web Share API
+      directionsModal.querySelector('[data-directions-native-share]')?.addEventListener('click', async () => {
+        const currentUrl = directionsModal.dataset.mapsUrl || DEFAULT_MAPS_URL;
+        try {
+          await navigator.share({
+            title: LOCATION_TITLE,
+            text: `${LOCATION_TITLE}\n${LOCATION_ADDRESS}`,
+            url: currentUrl,
+          });
+          directionsModal.close();
+        } catch {
+          // User cancelled native share sheet; keep modal open cleanly
+        }
+      });
+
+      // Copy Location & Link
+      directionsModal.querySelector('[data-directions-copy]')?.addEventListener('click', async () => {
+        const currentUrl = directionsModal.dataset.mapsUrl || DEFAULT_MAPS_URL;
+        const textToCopy = `${LOCATION_TITLE}\n${LOCATION_ADDRESS}\n${currentUrl}`;
+        const labelEl = directionsModal.querySelector('[data-directions-copy-label]');
+        try {
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            await navigator.clipboard.writeText(textToCopy);
+          } else {
+            const tempInput = document.createElement('textarea');
+            tempInput.value = textToCopy;
+            tempInput.setAttribute('readonly', '');
+            tempInput.style.position = 'fixed';
+            tempInput.style.opacity = '0';
+            document.body.appendChild(tempInput);
+            tempInput.select();
+            document.execCommand('copy');
+            document.body.removeChild(tempInput);
+          }
+          if (labelEl) {
+            labelEl.textContent = 'Copied to Clipboard ✓';
+            setTimeout(() => {
+              labelEl.textContent = 'Copy Location & Link';
+            }, 2200);
+          }
+        } catch {
+          if (labelEl) {
+            labelEl.textContent = 'Unable to Copy — Use WhatsApp or Maps';
+          }
+        }
+      });
+    }
+
+    directionsModal.dataset.mapsUrl = mapsUrl;
+    const waLink = directionsModal.querySelector('[data-directions-whatsapp]');
+    const gmLink = directionsModal.querySelector('[data-directions-gmaps]');
+    if (waLink) waLink.setAttribute('href', whatsappUrl);
+    if (gmLink) gmLink.setAttribute('href', mapsUrl);
+
+    return directionsModal;
+  };
+
+  directionsLinks.forEach((link) => {
+    link.addEventListener('click', (event) => {
+      event.preventDefault();
+      const mapsUrl = link.getAttribute('href') || DEFAULT_MAPS_URL;
+      const modal = ensureDirectionsModal(mapsUrl);
+      if (typeof modal.showModal === 'function') {
+        if (!modal.open) modal.showModal();
+      } else {
+        window.open(mapsUrl, '_blank', 'noopener,noreferrer');
+      }
     });
   });
 }
