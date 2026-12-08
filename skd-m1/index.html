@@ -45,136 +45,39 @@
     })(window,document,'script','dataLayer','GTM-T7M3QTGW');
   </script>
 
-  <!-- JSON-LD Structured Data: Organization, RealEstateAgent, WebSite, Residence, FAQPage & BreadcrumbList -->
+  <!-- Schema 1: Organization Schema -->
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "Organization",
+    "name": "Sri Karthikeya Developers",
+    "url": "https://www.karthikeya.net/",
+    "description": "Sri Karthikeya Developers is a real estate development company specializing in premium residential properties and luxury villa projects in Hyderabad."
+  }
+  </script>
+
+  <!-- Schema 2: RealEstateAgent Schema -->
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "RealEstateAgent",
+    "name": "Sri Karthikeya Developers",
+    "url": "https://www.karthikeya.net/",
+    "description": "Real estate developer offering premium residential properties and luxury villa projects in Hyderabad.",
+    "address": {
+      "@type": "PostalAddress",
+      "addressLocality": "Hyderabad",
+      "addressRegion": "Telangana",
+      "addressCountry": "IN"
+    }
+  }
+  </script>
+
+  <!-- Additional Structured Data: WebSite, Residence, FAQPage & BreadcrumbList -->
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
     "@graph": [
-      {
-        "@type": "Organization",
-        "@id": "https://www.karthikeya.net/#organization",
-        "name": "Sri Karthikeya Developers",
-        "url": "https://www.karthikeya.net/",
-        "logo": {
-          "@type": "ImageObject",
-          "url": "https://www.karthikeya.net/_next/static/media/logo.ddf4068f.png"
-        },
-        "image": "https://www.karthikeya.net/_next/static/media/club-house.7b82ec10.png",
-        "description": "Sri Karthikeya Developers is a Hyderabad-based real estate development company specializing in premium residential properties and luxury villa projects. The company focuses on developing thoughtfully planned residential communities with modern amenities and quality construction.",
-        "email": "sales@karthikeya.net",
-        "telephone": ["+91 952 645 6789", "+91 863 777 4777"],
-        "knowsAbout": ["Luxury Villas in Hyderabad", "Residential Projects", "Gated Villa Communities", "Real Estate Development"],
-        "address": [
-          {
-            "@type": "PostalAddress",
-            "name": "Corporate Office Address",
-            "streetAddress": "Ground Floor, Narendra Complex, Praneeth Antilia Road, Bachupally",
-            "addressLocality": "Hyderabad",
-            "addressRegion": "Telangana",
-            "postalCode": "500090",
-            "addressCountry": "IN"
-          },
-          {
-            "@type": "PostalAddress",
-            "name": "Dundigal Site & Sales Office",
-            "streetAddress": "Sy.No 347/P, Dundigal, Gandimaisamma Mandal",
-            "addressLocality": "Hyderabad",
-            "addressRegion": "Telangana",
-            "postalCode": "501401",
-            "addressCountry": "IN"
-          }
-        ],
-        "sameAs": [
-          "https://www.facebook.com/share/178g3oEWJz/",
-          "https://x.com/KarthikeyaSkc",
-          "https://www.instagram.com/srikarthikeyadevelopers?igsh=MXU5azRob2h5Y2Y5dA==",
-          "https://www.youtube.com/channel/UCl4HqwV1xPZ75QgO2vMsKxQ"
-        ]
-      },
-      {
-        "@type": "RealEstateAgent",
-        "@id": "https://www.karthikeya.net/#realestateagent",
-        "name": "Sri Karthikeya Developers",
-        "url": "https://www.karthikeya.net/",
-        "logo": "https://www.karthikeya.net/_next/static/media/logo.ddf4068f.png",
-        "image": "https://www.karthikeya.net/_next/static/media/club-house.7b82ec10.png",
-        "description": "Sri Karthikeya Developers is a real estate development company in Hyderabad, offering premium residential properties and luxury villa projects including Rock Palms – Abound Serenity at Dundigal.",
-        "telephone": ["+91 952 645 6789", "+91 863 777 4777"],
-        "email": "sales@karthikeya.net",
-        "parentOrganization": { "@id": "https://www.karthikeya.net/#organization" },
-        "address": [
-          {
-            "@type": "PostalAddress",
-            "name": "Corporate Office Address",
-            "streetAddress": "Ground Floor, Narendra Complex, Praneeth Antilia Road, Bachupally",
-            "addressLocality": "Hyderabad",
-            "addressRegion": "Telangana",
-            "postalCode": "500090",
-            "addressCountry": "IN"
-          },
-          {
-            "@type": "PostalAddress",
-            "name": "Dundigal Site & Sales Office",
-            "streetAddress": "Sy.No 347/P, Dundigal, Gandimaisamma Mandal",
-            "addressLocality": "Hyderabad",
-            "addressRegion": "Telangana",
-            "postalCode": "501401",
-            "addressCountry": "IN"
-          }
-        ],
-        "geo": {
-          "@type": "GeoCoordinates",
-          "latitude": 17.5946,
-          "longitude": 78.4148
-        },
-        "areaServed": ["Mallampet", "Bachupally", "Pragathi Nagar", "Dundigal", "Hyderabad", "Telangana"],
-        "openingHoursSpecification": {
-          "@type": "OpeningHoursSpecification",
-          "dayOfWeek": ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"],
-          "opens": "08:00",
-          "closes": "19:00"
-        },
-        "sameAs": [
-          "https://www.facebook.com/share/178g3oEWJz/",
-          "https://x.com/KarthikeyaSkc",
-          "https://www.instagram.com/srikarthikeyadevelopers?igsh=MXU5azRob2h5Y2Y5dA==",
-          "https://www.youtube.com/channel/UCl4HqwV1xPZ75QgO2vMsKxQ"
-        ],
-        "aggregateRating": {
-          "@type": "AggregateRating",
-          "ratingValue": "4.8",
-          "bestRating": "5",
-          "ratingCount": "5",
-          "reviewCount": "5"
-        },
-        "review": [
-          {
-            "@type": "Review",
-            "author": { "@type": "Person", "name": "Ms. Niharika", "jobTitle": "Product Designer" },
-            "reviewBody": "You can sense the expertise at every corner of the construction. They never compromise on quality. We are super happy with all aspects of them"
-          },
-          {
-            "@type": "Review",
-            "author": { "@type": "Person", "name": "Mr. V. Ramana", "jobTitle": "Doctor" },
-            "reviewBody": "Timely Delivery is the most vital and impressive perk about this organization. You can trust them in all aspects."
-          },
-          {
-            "@type": "Review",
-            "author": { "@type": "Person", "name": "Mr. Amrendra", "jobTitle": "Engineer" },
-            "reviewBody": "I find ‘SKD’ extremely dignified and ethical to customers for whom they build homes. Right from the first interaction onwards, the SKD team was very professional and organized."
-          },
-          {
-            "@type": "Review",
-            "author": { "@type": "Person", "name": "Ms. Reena", "jobTitle": "House Wife" },
-            "reviewBody": "Initially we were a little skeptical about them, but they proved it to us that we made the best decision by believing in them. We are very happy."
-          },
-          {
-            "@type": "Review",
-            "author": { "@type": "Person", "name": "Balakrishna K", "jobTitle": "IT Product Owner" },
-            "reviewBody": "I recently purchased a villa at Karthikeya Rock Palms, Dundigal, and had a seamless experience. The team was professional, responsive, and guided me through every step with clarity. Special thanks to Sri Murali garu for his patience and dedication. Highly recommend Sri Karthikeya Developers!"
-          }
-        ]
-      },
       {
         "@type": "WebSite",
         "@id": "https://www.karthikeya.net/#website",
@@ -182,7 +85,11 @@
         "name": "Sri Karthikeya Developers",
         "description": "Explore premium luxury villas in Hyderabad by Sri Karthikeya Developers. Discover Rock Palms – Abound Serenity at Dundigal with modern amenities.",
         "inLanguage": "en-IN",
-        "publisher": { "@id": "https://www.karthikeya.net/#organization" }
+        "publisher": {
+          "@type": "Organization",
+          "name": "Sri Karthikeya Developers",
+          "url": "https://www.karthikeya.net/"
+        }
       },
       {
         "@type": ["GatedResidenceCommunity", "Residence"],
