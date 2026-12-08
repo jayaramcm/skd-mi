@@ -809,7 +809,9 @@ li {
 .nav-link:hover,
 .nav-link[aria-current="page"],
 .nav-dropdown-trigger:hover,
-.nav-dropdown-trigger[aria-expanded="true"] {
+.nav-dropdown-trigger[aria-expanded="true"],
+.nav-dropdown-trigger.is-current-section,
+.nav-item-dropdown:has(.dropdown-link[aria-current="page"]) .nav-dropdown-trigger {
   color: var(--gray-xl);
   border-bottom-color: var(--primary);
 }
@@ -857,7 +859,8 @@ li {
   transition: background-color 0.15s ease, color 0.15s ease;
 }
 
-.dropdown-link:hover {
+.dropdown-link:hover,
+.dropdown-link[aria-current="page"] {
   background-color: var(--primary-tint);
   color: var(--primary);
 }
@@ -7980,6 +7983,21 @@ body {
   color: var(--text-body);
 }
 
+.legal-clause__list {
+  padding-left: calc(32px + 0.85rem + 1.15rem);
+  max-width: 68ch;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  font-size: 1rem;
+  line-height: 1.7;
+  color: var(--text-body);
+}
+
+.legal-clause__list li::marker {
+  color: var(--primary);
+}
+
 .legal-contact-grid {
   padding-left: calc(32px + 0.85rem);
   margin-top: 0.85rem;
@@ -8052,6 +8070,10 @@ a.legal-contact-item__value:hover {
   .legal-clause__body,
   .legal-contact-grid {
     padding-left: 0;
+  }
+
+  .legal-clause__list {
+    padding-left: 1.25rem;
   }
 
   .legal-contact-grid {
@@ -8193,4 +8215,167 @@ a.legal-contact-item__value:hover {
 
 .directions-option--whatsapp:hover .directions-option__arrow {
   color: #169C49;
+}
+
+/* ==========================================================================
+   HOME GEO COMPANY OVERVIEW & QUESTION-BASED FAQS + ONGOING SPECS STRIP
+   ========================================================================== */
+.home-geo-faq-section {
+  background-color: var(--surface-canvas);
+}
+
+.home-geo-overview {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: clamp(1.75rem, 3.5vw, 3rem);
+  align-items: stretch;
+  background-color: var(--surface-white);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-xl);
+  padding: clamp(1.5rem, 3.5vw, 3rem);
+  box-shadow: var(--shadow-sm);
+  margin-bottom: clamp(3rem, 6vw, 4.5rem);
+}
+
+@media (min-width: 960px) {
+  .home-geo-overview {
+    grid-template-columns: minmax(0, 1.12fr) minmax(0, 0.88fr);
+  }
+}
+
+.home-geo-overview__copy {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  min-width: 0;
+}
+
+.home-geo-overview__text {
+  font-size: clamp(1rem, 0.95rem + 0.25vw, 1.09375rem);
+  line-height: 1.75;
+  color: var(--text-body);
+  max-width: 62ch;
+}
+
+.home-geo-links {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.85rem 1.75rem;
+  margin-top: 1.5rem;
+}
+
+.home-geo-facts {
+  background-color: var(--surface-canvas);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-lg);
+  padding: clamp(1.25rem, 2.5vw, 1.85rem);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  min-width: 0;
+}
+
+.home-geo-facts__title {
+  font-family: var(--font-serif);
+  font-size: clamp(1.2rem, 1rem + 0.65vw, 1.45rem);
+  font-weight: 700;
+  color: var(--gray-xl);
+  line-height: 1.25;
+  margin-bottom: 0.25rem;
+}
+
+.home-geo-facts__sub {
+  font-size: 0.9rem;
+  color: var(--text-muted);
+  margin-bottom: 1.25rem;
+}
+
+.home-geo-facts__grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 0.75rem 1rem;
+  margin: 0;
+}
+
+@media (min-width: 480px) {
+  .home-geo-facts__grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.home-geo-fact {
+  background-color: var(--surface-white);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+  padding: 0.75rem 0.95rem;
+  min-width: 0;
+}
+
+.home-geo-fact dt {
+  font-size: 0.75rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--primary);
+  margin-bottom: 0.2rem;
+}
+
+.home-geo-fact dd {
+  margin: 0;
+  font-family: var(--font-serif);
+  font-size: 0.96875rem;
+  font-weight: 600;
+  color: var(--gray-xl);
+  line-height: 1.35;
+}
+
+.home-faq-block {
+  display: flex;
+  flex-direction: column;
+  gap: clamp(1.75rem, 3.5vw, 2.75rem);
+}
+
+.home-faq-header {
+  margin-bottom: 0;
+}
+
+.projects-intro-cta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.ongoing-specs-strip {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.625rem;
+  margin: 1.25rem 0 0;
+}
+
+.ongoing-spec-chip {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 0.4rem;
+  padding: 0.45rem 0.85rem;
+  border-radius: var(--radius-pill);
+  background-color: var(--surface-canvas);
+  border: 1px solid var(--border-subtle);
+}
+
+.ongoing-spec-chip dt {
+  font-size: 0.75rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--text-muted);
+}
+
+.ongoing-spec-chip dd {
+  margin: 0;
+  font-family: var(--font-serif);
+  font-size: 0.875rem;
+  font-weight: 700;
+  color: var(--gray-xl);
 }
