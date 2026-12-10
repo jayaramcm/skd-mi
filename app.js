@@ -1053,12 +1053,15 @@ document.querySelectorAll('form[data-skd-form]').forEach((form) => {
           }
         }
       }
-    } catch {
+    } catch (err) {
       if (formType === 'BROCHER_REQUEST') {
         showBrochureSuccess();
       } else if (statusEl) {
         statusEl.className = 'form-status is-visible is-error';
-        statusEl.textContent = 'Could not send right now. Please call us directly at +91 952 645 6789 or email sales@karthikeya.net.';
+        statusEl.textContent =
+          err instanceof Error && err.message && err.message !== 'Submission failed'
+            ? err.message
+            : 'Could not send right now. Please call us directly at +91 952 645 6789 or email sales@karthikeya.net.';
       }
     } finally {
       if (submitBtn) {

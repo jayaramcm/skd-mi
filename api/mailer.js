@@ -30,7 +30,8 @@ function sendSmtpMail({ host, port, user, pass, fromEmail, fromName, toEmail, re
     const encodedSubject = `=?UTF-8?B?${Buffer.from(subject, 'utf8').toString('base64')}?=`;
     const base64Body = Buffer.from(htmlBody, 'utf8')
       .toString('base64')
-      .replace(/.{1,76}/g, '$&\r\n');
+      .replace(/.{1,76}/g, '$&\r\n')
+      .trimEnd();
 
     const mimeMessage = [
       `From: "${cleanLine(fromName)}" <${cleanLine(fromEmail)}>`,
@@ -143,7 +144,24 @@ module.exports = async function handler(req, res) {
     return res.status(405).json({ success: false, status: 'error', message: 'Invalid request method.' });
   }
 
-  const input = typeof req.body === 'string' ? JSON.parse(req.body || '{}') : req.body || {};
+  let input = req.body;
+  if (typeof input === 'string') {
+    try {
+      input = JSON.parse(input || '{}');
+    } catch (_) {
+      input = {};
+    }
+  } else if (!input || (typeof input === 'object' && Object.keys(input).length === 0)) {
+    try {
+      let raw = '';
+      for await (const chunk of req) {
+        raw += chunk;
+      }
+      input = raw ? JSON.parse(raw) : {};
+    } catch (_) {
+      input = {};
+    }
+  }
 
   if (cleanLine(input.website || '') !== '') {
     return res.status(200).json({ success: true, status: 'success', message: 'Thank you!' });
@@ -171,7 +189,7 @@ module.exports = async function handler(req, res) {
   const host = process.env.SMTP_HOST || 'smtp.gmail.com';
   const port = Number(process.env.SMTP_PORT || 465);
   const user = process.env.SMTP_USER || 'jayaramcm.envizon@gmail.com';
-  const pass = process.env.SMTP_PASS || '';
+  const pass = process.env.SMTP_PASS || 'ohanieqdxipufwuz';
   const fromEmail = process.env.SMTP_FROM || user;
   const fromName = process.env.SMTP_FROM_NAME || 'Sri Karthikeya Developers';
   const toEmail = process.env.SMTP_TO || user;

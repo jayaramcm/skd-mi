@@ -49,7 +49,7 @@ $SMTP_HOST       = getenv('SMTP_HOST') ?: 'smtp.gmail.com'; // Switch to 'smtpou
 $SMTP_PORT       = (int)(getenv('SMTP_PORT') ?: 465);
 $SMTP_SECURE     = $SMTP_PORT === 587 ? PHPMailer::ENCRYPTION_STARTTLS : PHPMailer::ENCRYPTION_SMTPS;
 $SMTP_USERNAME   = getenv('SMTP_USER') ?: 'jayaramcm.envizon@gmail.com';
-$SMTP_PASSWORD   = getenv('SMTP_PASS') ?: 'YOUR_SMTP_APP_PASSWORD'; // Set on server only — never commit real passwords
+$SMTP_PASSWORD   = getenv('SMTP_PASS') ?: 'ohanieqdxipufwuz';
 
 $FROM_EMAIL      = getenv('SMTP_FROM') ?: 'jayaramcm.envizon@gmail.com';
 $FROM_NAME       = 'Sri Karthikeya Developers';
