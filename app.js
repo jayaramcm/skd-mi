@@ -958,6 +958,68 @@ const triggerBrochureDownload = () => {
   document.body.removeChild(link);
 };
 
+let enquirySuccessModal = null;
+
+const showEnquirySuccessModal = ({ firstName = '', formType = 'BOOK_SITE_VISIT' }) => {
+  const safeName = firstName.trim();
+  const headingText = safeName ? `Thank You, ${safeName}.` : 'Thank You.';
+  const bodyCopy =
+    formType === 'BROCHER_REQUEST'
+      ? 'Your brochure download has started and a confirmation email is on its way. Our team will reach out shortly.'
+      : formType === 'CONTACT_US'
+      ? 'Your message is received and a confirmation email is on its way. Our team will get back to you shortly.'
+      : 'Your site visit request is received and a confirmation email is on its way. Our team will reach out shortly.';
+
+  if (!enquirySuccessModal) {
+    enquirySuccessModal = document.createElement('dialog');
+    enquirySuccessModal.className = 'site-modal enquiry-success-modal';
+    enquirySuccessModal.id = 'enquiry-success-modal';
+    enquirySuccessModal.setAttribute('closedby', 'any');
+    enquirySuccessModal.setAttribute('aria-labelledby', 'enquiry-success-title');
+
+    enquirySuccessModal.innerHTML = `
+      <div class="enquiry-success-modal__inner">
+        <button type="button" class="modal-close-btn enquiry-success-modal__close" data-success-close aria-label="Close confirmation dialog">✕</button>
+        <span class="enquiry-success-modal__icon" aria-hidden="true">
+          <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="20 6 9 17 4 12"></polyline>
+          </svg>
+        </span>
+        <p class="eyebrow enquiry-success-modal__eyebrow">Rock Palms Abound Serenity</p>
+        <h1 class="enquiry-success-modal__title" id="enquiry-success-title"></h1>
+        <p class="enquiry-success-modal__copy" id="enquiry-success-copy"></p>
+        <form method="dialog" class="enquiry-success-modal__actions">
+          <button type="submit" class="btn btn--primary btn--pill" autofocus>Done</button>
+          <a href="${BROCHURE_PDF_URL}" download="${BROCHURE_PDF_FILENAME}" class="enquiry-success-modal__download-link" id="enquiry-success-brochure-link" hidden>Download Brochure Again</a>
+        </form>
+      </div>
+    `;
+
+    document.body.appendChild(enquirySuccessModal);
+    attachLightDismissFallback(enquirySuccessModal);
+
+    enquirySuccessModal.querySelector('[data-success-close]')?.addEventListener('click', () => {
+      enquirySuccessModal.close();
+    });
+
+    enquirySuccessModal.addEventListener('close', () => {
+      enquirySuccessModal.returnValue = '';
+    });
+  }
+
+  const titleEl = enquirySuccessModal.querySelector('#enquiry-success-title');
+  const copyEl = enquirySuccessModal.querySelector('#enquiry-success-copy');
+  const brochureLinkEl = enquirySuccessModal.querySelector('#enquiry-success-brochure-link');
+
+  if (titleEl) titleEl.textContent = headingText;
+  if (copyEl) copyEl.textContent = bodyCopy;
+  if (brochureLinkEl) brochureLinkEl.hidden = formType !== 'BROCHER_REQUEST';
+
+  if (typeof enquirySuccessModal.showModal === 'function' && !enquirySuccessModal.open) {
+    enquirySuccessModal.showModal();
+  }
+};
+
 const submitSkdEnquiry = async (payload, formType) => {
   const body = JSON.stringify({
     ...payload,
@@ -1027,14 +1089,17 @@ document.querySelectorAll('form[data-skd-form]').forEach((form) => {
     }
 
     const showBrochureSuccess = () => {
+      const parentDialog = form.closest('dialog');
       form.reset();
-      triggerBrochureDownload();
       if (statusEl) {
-        statusEl.className = 'form-status is-visible is-success';
-        statusEl.innerHTML =
-          'Thank you! Your <strong>Karthikeya Rock Palms</strong> brochure download has started. ' +
-          `<a href="${BROCHURE_PDF_URL}" download="${BROCHURE_PDF_FILENAME}" style="color: inherit; font-weight: 600; text-decoration: underline; text-underline-offset: 3px;">Click here if it didn&#39;t start automatically.</a>`;
+        statusEl.className = 'form-status';
+        statusEl.textContent = '';
       }
+      if (parentDialog?.open) {
+        parentDialog.close();
+      }
+      triggerBrochureDownload();
+      showEnquirySuccessModal({ firstName: payload.firstName || '', formType: 'BROCHER_REQUEST' });
     };
 
     try {
@@ -1043,14 +1108,16 @@ document.querySelectorAll('form[data-skd-form]').forEach((form) => {
         if (formType === 'BROCHER_REQUEST') {
           showBrochureSuccess();
         } else {
+          const parentDialog = form.closest('dialog');
           form.reset();
           if (statusEl) {
-            statusEl.className = 'form-status is-visible is-success';
-            statusEl.textContent =
-              formType === 'CONTACT_US'
-                ? 'Message sent successfully. We have received your enquiry and sent a confirmation email to your inbox — our team will get in touch with you shortly.'
-                : 'Thank You! Your Booking Request Has Been Received. A confirmation email has been sent to your inbox, and our team will contact you shortly to confirm your appointment.';
+            statusEl.className = 'form-status';
+            statusEl.textContent = '';
           }
+          if (parentDialog?.open) {
+            parentDialog.close();
+          }
+          showEnquirySuccessModal({ firstName: payload.firstName || '', formType });
         }
       }
     } catch (err) {

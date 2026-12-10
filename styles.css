@@ -8218,6 +8218,151 @@ a.legal-contact-item__value:hover {
 }
 
 /* ==========================================================================
+   STANDALONE THANK-YOU CONFIRMATION MODAL (Modern Top-Layer Dialog Animation)
+   ========================================================================== */
+.enquiry-success-modal {
+  width: min(440px, calc(100dvw - 1.5rem));
+  opacity: 0;
+  transition-property: opacity, transform, display, overlay;
+  transition-duration: 0.28s;
+  transition-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
+  transition-behavior: allow-discrete;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .enquiry-success-modal {
+    transform: translateY(10px) scale(0.96);
+  }
+}
+
+.enquiry-success-modal[open] {
+  opacity: 1;
+}
+
+@starting-style {
+  .enquiry-success-modal[open] {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .enquiry-success-modal[open] {
+    transform: translateY(0) scale(1);
+  }
+
+  @starting-style {
+    .enquiry-success-modal[open] {
+      transform: translateY(10px) scale(0.96);
+    }
+  }
+}
+
+.enquiry-success-modal::backdrop {
+  background-color: rgba(26, 26, 26, 0);
+  backdrop-filter: blur(0px);
+  overflow: hidden;
+  overscroll-behavior: contain;
+  transition-property: background-color, backdrop-filter, display, overlay;
+  transition-duration: 0.28s;
+  transition-timing-function: ease-out;
+  transition-behavior: allow-discrete;
+}
+
+.enquiry-success-modal[open]::backdrop {
+  background-color: rgba(26, 26, 26, 0.72);
+  backdrop-filter: blur(5px);
+}
+
+@starting-style {
+  .enquiry-success-modal[open]::backdrop {
+    background-color: rgba(26, 26, 26, 0);
+    backdrop-filter: blur(0px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .enquiry-success-modal,
+  .enquiry-success-modal::backdrop {
+    transition-duration: 0.1s;
+  }
+}
+
+.enquiry-success-modal__inner {
+  position: relative;
+  padding: clamp(1.75rem, 4vw, 2.25rem);
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.enquiry-success-modal__close {
+  position: absolute;
+  top: 1rem;
+  right: 1rem;
+}
+
+.enquiry-success-modal__icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  inline-size: 56px;
+  block-size: 56px;
+  border-radius: 999px;
+  background-color: var(--primary-tint);
+  border: 1px solid var(--primary-border-tint);
+  color: var(--primary);
+  margin-bottom: 0.25rem;
+}
+
+.enquiry-success-modal__eyebrow {
+  margin: 0;
+}
+
+.enquiry-success-modal__title {
+  font-family: var(--font-serif);
+  font-size: clamp(1.45rem, 1.2rem + 0.8vw, 1.85rem);
+  font-weight: 700;
+  color: var(--text-primary);
+  line-height: 1.2;
+  margin: 0;
+}
+
+.enquiry-success-modal__copy {
+  font-size: 0.96875rem;
+  line-height: 1.6;
+  color: var(--text-body);
+  max-width: 34ch;
+  margin: 0.15rem 0 0.5rem;
+}
+
+.enquiry-success-modal__actions {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+  margin-top: 0.25rem;
+}
+
+.enquiry-success-modal__actions .btn {
+  width: 100%;
+  justify-content: center;
+}
+
+.enquiry-success-modal__download-link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-block-size: 44px;
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: var(--primary);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+/* ==========================================================================
    HOME GEO COMPANY OVERVIEW & QUESTION-BASED FAQS + ONGOING SPECS STRIP
    ========================================================================== */
 .home-geo-faq-section {

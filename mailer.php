@@ -189,38 +189,88 @@ $htmlBody = "<!DOCTYPE html>
 </body>
 </html>";
 
-$clientSubject = "Thank You — We Received Your Request | {$COMPANY_NAME}";
+$mapsUrl      = 'https://www.google.com/maps/search/?api=1&query=Karthikeya+Rock+Palms+Sy.No+347%2FP+Dundigal+Gandimaisamma+Mandal+Telangana+501401';
+$greetingName = $firstName !== '' ? $firstName : $fullName;
+$clientSubject = $formType === 'CONTACT_US'
+    ? "Enquiry Received — {$COMPANY_NAME}"
+    : ($formType === 'BROCHER_REQUEST'
+        ? "Rock Palms Brochure — {$COMPANY_NAME}"
+        : "Booking Confirmed — {$COMPANY_NAME}");
+$clientLeadLine = $formType === 'CONTACT_US'
+    ? 'We received your message. Our team will get back to you shortly.'
+    : ($formType === 'BROCHER_REQUEST'
+        ? "We received your brochure request for Rock Palms Abound Serenity. Our team will reach out shortly."
+        : 'Your site visit request for Rock Palms Abound Serenity is confirmed. Our team will reach out shortly.');
+
+$dateBorderStyle = $preferredDate !== '' ? 'border-bottom:1px solid #ECE7DF;' : '';
+$clientDateRow = $preferredDate !== ''
+    ? "<tr>
+            <td style='padding:14px 18px;font-size:12px;font-weight:600;text-transform:uppercase;letter-spacing:0.7px;color:#7A746B;'>Preferred Date</td>
+            <td style='padding:14px 18px;font-size:14px;font-weight:600;color:#1A1A1A;text-align:right;'>{$preferredDate}</td>
+          </tr>"
+    : '';
+
 $clientHtmlBody = "<!DOCTYPE html>
-<html>
-<head><meta charset='UTF-8'></head>
-<body style='margin:0;padding:24px;background:#faf9f6;font-family:Arial,sans-serif;'>
-  <div style='max-width:620px;margin:0 auto;background:#ffffff;border:1px solid #e5e0d8;border-top:5px solid #c7a856;'>
-    <div style='padding:24px 28px;background:#800a0f;color:#ffffff;'>
-      <div style='font-size:11px;letter-spacing:2px;text-transform:uppercase;color:#f3e4b8;font-weight:700;margin-bottom:6px;'>{$COMPANY_NAME}</div>
-      <h2 style='margin:0;font-size:20px;color:#ffffff;'>Thank You for Contacting {$COMPANY_NAME}</h2>
-      <p style='margin:6px 0 0;font-size:13px;color:#f8e9e9;'>{$COMPANY_TAGLINE}</p>
-    </div>
-    <div style='padding:24px 28px;color:#2b2b2b;font-size:14px;line-height:1.65;'>
-      <p>Dear <strong>{$fullName}</strong>,</p>
-      <p>Thank you for reaching out to <strong>{$COMPANY_NAME}</strong>. We have received your details and our team will get in touch with you as soon as possible.</p>
-      <div style='background:#faf9f6;border-left:4px solid #800a0f;padding:14px 18px;margin:18px 0;'>
-        <div><strong>Request Type:</strong> {$typeLabel}</div>
-        <div><strong>Contact Phone:</strong> {$phone}</div>
-        <div><strong>Email:</strong> {$email}</div>"
-        . ($preferredDate !== '' ? "<div><strong>Preferred Visit Date:</strong> {$preferredDate}</div>" : '')
-        . "
-      </div>
-      <p>For immediate assistance, reach us directly at <strong>{$COMPANY_PHONE}</strong> or reply to this email.</p>
-      <p style='font-size:13px;color:#5c5c5c;'><strong>Dundigal Site &amp; Sales Office:</strong> Sy.No 347/P, Dundigal, Gandimaisamma Mandal, Telangana 501401<br><strong>Corporate Office:</strong> Ground Floor, Narendra Complex, Praneeth Antilia Road, Bachupally, Hyderabad &ndash; 500090</p>
-      <p style='margin-top:20px;margin-bottom:0;'>Warm regards,<br><strong>{$COMPANY_NAME} Team</strong><br><a href='mailto:sales@karthikeya.net' style='color:#800a0f;'>sales@karthikeya.net</a></p>
-    </div>
-  </div>
+<html lang='en'>
+<head><meta charset='UTF-8'><meta name='viewport' content='width=device-width,initial-scale=1.0'></head>
+<body style='margin:0;padding:28px 16px;background-color:#FAF9F6;font-family:-apple-system,BlinkMacSystemFont,\"Segoe UI\",Roboto,Helvetica,Arial,sans-serif;color:#1A1A1A;-webkit-font-smoothing:antialiased;'>
+  <table role='presentation' width='100%' cellpadding='0' cellspacing='0' style='max-width:540px;margin:0 auto;background-color:#FFFFFF;border:1px solid #EAE5DC;border-radius:16px;overflow:hidden;'>
+    <tr>
+      <td style='height:4px;background-color:#800a0f;font-size:0;line-height:0;'>&nbsp;</td>
+    </tr>
+    <tr>
+      <td style='padding:32px 32px 24px;'>
+        <p style='margin:0 0 10px;font-size:11px;font-weight:700;letter-spacing:1.6px;text-transform:uppercase;color:#800a0f;'>{$COMPANY_NAME} &middot; {$COMPANY_TAGLINE}</p>
+        <h1 style='margin:0 0 12px;font-size:26px;font-weight:700;line-height:1.2;color:#1A1A1A;letter-spacing:-0.3px;'>Thank you, {$greetingName}.</h1>
+        <p style='margin:0;font-size:15px;line-height:1.6;color:#5C5C5C;'>{$clientLeadLine}</p>
+      </td>
+    </tr>
+    <tr>
+      <td style='padding:0 32px 24px;'>
+        <table role='presentation' width='100%' cellpadding='0' cellspacing='0' style='background-color:#FAF9F6;border:1px solid #ECE7DF;border-radius:12px;border-collapse:separate;'>
+          <tr>
+            <td style='padding:14px 18px;font-size:12px;font-weight:600;text-transform:uppercase;letter-spacing:0.7px;color:#7A746B;border-bottom:1px solid #ECE7DF;width:38%;'>Request</td>
+            <td style='padding:14px 18px;font-size:14px;font-weight:600;color:#1A1A1A;border-bottom:1px solid #ECE7DF;text-align:right;'>{$typeLabel}</td>
+          </tr>
+          <tr>
+            <td style='padding:14px 18px;font-size:12px;font-weight:600;text-transform:uppercase;letter-spacing:0.7px;color:#7A746B;{$dateBorderStyle}'>Phone</td>
+            <td style='padding:14px 18px;font-size:14px;font-weight:600;color:#1A1A1A;{$dateBorderStyle}text-align:right;'>{$phone}</td>
+          </tr>
+          {$clientDateRow}
+        </table>
+      </td>
+    </tr>
+    <tr>
+      <td style='padding:0 32px 28px;'>
+        <table role='presentation' cellpadding='0' cellspacing='0'>
+          <tr>
+            <td style='padding-right:10px;'>
+              <a href='tel:+919526456789' style='display:inline-block;padding:11px 20px;background-color:#800a0f;color:#FFFFFF;text-decoration:none;font-size:13px;font-weight:600;border-radius:999px;'>Call +91 952 645 6789</a>
+            </td>
+            <td>
+              <a href='{$mapsUrl}' style='display:inline-block;padding:10px 18px;background-color:#FFFFFF;color:#1A1A1A;text-decoration:none;font-size:13px;font-weight:600;border:1px solid #D8D2C8;border-radius:999px;'>Get Directions</a>
+            </td>
+          </tr>
+        </table>
+      </td>
+    </tr>
+    <tr>
+      <td style='padding:18px 32px 24px;border-top:1px solid #ECE7DF;background-color:#FCFBF9;'>
+        <p style='margin:0 0 4px;font-size:12px;line-height:1.55;color:#6E6A63;'><strong style='color:#2B2B2B;'>Dundigal Site &amp; Sales Office:</strong> Sy.No 347/P, Dundigal, Gandimaisamma Mandal, Telangana 501401</p>
+        <p style='margin:0;font-size:12px;line-height:1.55;color:#6E6A63;'>
+          <a href='tel:+919526456789' style='color:#800a0f;text-decoration:none;font-weight:600;'>+91 952 645 6789</a> &middot;
+          <a href='tel:+918637774777' style='color:#800a0f;text-decoration:none;font-weight:600;'>+91 863 777 4777</a> &middot;
+          <a href='mailto:sales@karthikeya.net' style='color:#800a0f;text-decoration:none;'>sales@karthikeya.net</a>
+        </p>
+      </td>
+    </tr>
+  </table>
 </body>
 </html>";
 
-$clientPlainBody = "Dear {$fullName},\n\nThank you for reaching out to {$COMPANY_NAME} ({$COMPANY_TAGLINE}).\nWe have received your details and our team will get in touch with you as soon as possible.\n\nRequest Type: {$typeLabel}\nPhone: {$phone}\n"
-    . ($preferredDate !== '' ? "Preferred Visit Date: {$preferredDate}\n" : '')
-    . "\nFor immediate assistance:\nPhone: {$COMPANY_PHONE}\nEmail: sales@karthikeya.net\n\nWarm regards,\n{$COMPANY_NAME} Team\n";
+$clientPlainBody = "Thank you, {$greetingName}.\n\n{$clientLeadLine}\n\nRequest: {$typeLabel}\nPhone: {$phone}\n"
+    . ($preferredDate !== '' ? "Preferred Date: {$preferredDate}\n" : '')
+    . "\nCall: {$COMPANY_PHONE}\nEmail: sales@karthikeya.net\nDundigal Site & Sales Office: Sy.No 347/P, Dundigal, Gandimaisamma Mandal, Telangana 501401\n";
 
 // ===========================================================
 // 4) SEND EMAIL VIA PHPMailer / SMTP (Port 465 SSL + 587 TLS Fallback)
