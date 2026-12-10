@@ -1,0 +1,5 @@
+# Sensitive local SMTP credentials & lead logs (never commit to Git)
+smtp.config.json
+data/enquiries.json
+.env
+node_modules/

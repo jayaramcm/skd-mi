@@ -1,0 +1,856 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>SKD Editorial Blog Studio | Sri Karthikeya Developers</title>
+  <meta name="robots" content="noindex, nofollow">
+  <link rel="icon" href="assets/images/skd-logo.svg" type="image/svg+xml">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400..700;1,9..40,400..700&family=Outfit:wght@500;600;700&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="admin.css">
+</head>
+<body>
+  <a href="#studio-main" class="skip-link">Skip to workspace</a>
+
+  <!-- Polite Screen-Reader Live Region (Fallback for ariaNotify & Form Validation) -->
+  <p class="visually-hidden" id="sr-announcer-label">Status announcements</p>
+  <div id="sr-announcer" class="visually-hidden" aria-live="polite" aria-atomic="true"></div>
+
+  <!-- ======================================================================
+       1. TOP STUDIO HEADER
+       ====================================================================== -->
+  <header class="studio-header">
+    <div class="studio-header__inner">
+      <div class="studio-brand">
+        <a href="index.html" class="studio-brand__logo" aria-label="Sri Karthikeya Developers Home">
+          <img src="assets/images/skd-logo.svg" alt="Sri Karthikeya Developers crest logo" width="36" height="38">
+          <span class="studio-brand__name">Sri Karthikeya Developers</span>
+        </a>
+        <span class="studio-badge">Editorial Blog Studio</span>
+        <span class="studio-mode-pill" id="connectionModePill" title="CMS storage status">Connecting...</span>
+      </div>
+
+      <div class="studio-header__actions">
+        <a href="blogs.html" target="_blank" rel="noopener noreferrer" class="btn btn--ghost btn--sm">
+          <span>Live Blogs</span>
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
+            <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path>
+            <polyline points="15 3 21 3 21 9"></polyline>
+            <line x1="10" y1="14" x2="21" y2="3"></line>
+          </svg>
+        </a>
+        <button type="button" id="exportJsonBtn" class="btn btn--ghost btn--sm" hidden>Export JSON</button>
+        <button type="button" id="logoutBtn" class="btn btn--outline btn--sm" hidden>Sign Out</button>
+      </div>
+    </div>
+  </header>
+
+  <main id="studio-main" class="studio-main">
+    <!-- ====================================================================
+         2. SIGN-IN VIEW
+         ==================================================================== -->
+    <section id="loginView" class="login-shell" aria-labelledby="login-heading">
+      <div class="login-card">
+        <div class="login-card__brand">
+          <img src="assets/images/skd-logo.svg" alt="" width="48" height="51" aria-hidden="true">
+          <p class="eyebrow">Sri Karthikeya Developers</p>
+          <h1 id="login-heading" class="login-card__title">Editorial Blog Studio</h1>
+          <p class="login-card__sub">Write, organise, optimise, and publish articles directly to your website — zero coding needed.</p>
+        </div>
+
+        <form id="loginForm" class="form-stack" method="post" novalidate aria-labelledby="login-heading">
+          <div class="field">
+            <label class="field__label" for="loginEmail">
+              <span>Admin Email <span class="req" aria-hidden="true">*</span></span>
+            </label>
+            <input
+              type="email"
+              id="loginEmail"
+              name="email"
+              class="input"
+              value="sales@karthikeya.net"
+              autocomplete="username"
+              autocorrect="off"
+              autocapitalize="none"
+              spellcheck="false"
+              enterkeyhint="next"
+              required
+              aria-invalid="false"
+              data-error="loginEmailError"
+            >
+            <div id="loginEmailError" class="field__error">
+              <span role="img" aria-label="Error">!</span> Please enter a valid admin email address.
+            </div>
+          </div>
+
+          <div class="field">
+            <label class="field__label" for="loginPassword">
+              <span>Password <span class="req" aria-hidden="true">*</span></span>
+            </label>
+            <div class="password-wrap">
+              <input
+                type="password"
+                id="loginPassword"
+                name="password"
+                class="input"
+                placeholder="Enter studio password"
+                autocomplete="current-password"
+                enterkeyhint="done"
+                required
+                aria-invalid="false"
+                data-error="loginPasswordError"
+              >
+              <button
+                type="button"
+                id="togglePasswordBtn"
+                class="password-toggle"
+                aria-pressed="false"
+                aria-label="Show password"
+                aria-describedby="togglePasswordHint"
+              >
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                  <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+                  <circle cx="12" cy="12" r="3"></circle>
+                </svg>
+              </button>
+              <span id="togglePasswordHint" class="visually-hidden">Displays your password on screen when toggled.</span>
+            </div>
+            <div id="loginPasswordError" class="field__error">
+              <span role="img" aria-label="Error">!</span> Please enter your password.
+            </div>
+          </div>
+
+          <p id="loginFormError" class="form-banner-error" role="alert" hidden></p>
+
+          <button type="submit" id="loginSubmitBtn" class="btn btn--primary btn--full">
+            Sign In to Blog Studio
+          </button>
+        </form>
+      </div>
+    </section>
+
+    <!-- ====================================================================
+         3. MAIN STUDIO WORKSPACE (AUTHENTICATED)
+         ==================================================================== -->
+    <div id="cmsMainView" class="studio-wrap" hidden>
+
+      <!-- ==================================================================
+           3A. ARTICLES DASHBOARD
+           ================================================================== -->
+      <section id="blogListView" aria-labelledby="dash-heading">
+        <div class="dash-header">
+          <div>
+            <p class="eyebrow">Content Library</p>
+            <h1 id="dash-heading" class="dash-title">SKD Blog Articles</h1>
+            <p class="dash-sub">Search, filter, update existing posts, or publish new SEO-optimised real estate guides.</p>
+          </div>
+          <div class="dash-header__actions">
+            <label class="btn btn--outline" for="importJsonInput" tabindex="0">
+              <span>Import JSON</span>
+              <input type="file" id="importJsonInput" accept="application/json,.json" class="visually-hidden">
+            </label>
+            <button type="button" id="newBlogBtn" class="btn btn--primary">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true">
+                <line x1="12" y1="5" x2="12" y2="19"></line>
+                <line x1="5" y1="12" x2="19" y2="12"></line>
+              </svg>
+              <span>Write New Article</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- 4-Card KPI Summary Strip -->
+        <div class="kpi-grid" aria-label="Blog library summary">
+          <div class="kpi-card">
+            <span class="kpi-card__label">Total Articles</span>
+            <strong class="kpi-card__value" id="kpiTotal">0</strong>
+            <span class="kpi-card__meta">All posts in studio</span>
+          </div>
+          <div class="kpi-card">
+            <span class="kpi-card__label">Published Live</span>
+            <strong class="kpi-card__value kpi-card__value--green" id="kpiPublished">0</strong>
+            <span class="kpi-card__meta">Visible on blogs.html</span>
+          </div>
+          <div class="kpi-card">
+            <span class="kpi-card__label">Drafts</span>
+            <strong class="kpi-card__value kpi-card__value--amber" id="kpiDrafts">0</strong>
+            <span class="kpi-card__meta">Hidden from public</span>
+          </div>
+          <div class="kpi-card">
+            <span class="kpi-card__label">SEO Ready (80%+)</span>
+            <strong class="kpi-card__value kpi-card__value--red" id="kpiSeoReady">0</strong>
+            <span class="kpi-card__meta">Meta, alt text &amp; H2s set</span>
+          </div>
+        </div>
+
+        <!-- Semantic <search> Filter & Sort Toolbar -->
+        <search class="filter-bar" aria-label="Filter and sort blog articles">
+          <div class="filter-bar__search">
+            <label for="searchBlogsInput" class="visually-hidden">Search articles</label>
+            <svg class="filter-bar__icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+              <circle cx="11" cy="11" r="8"></circle>
+              <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+            </svg>
+            <input
+              type="search"
+              id="searchBlogsInput"
+              class="input input--search"
+              placeholder="Search by title, slug, topic, or keyword..."
+              autocorrect="off"
+              autocapitalize="none"
+              spellcheck="false"
+            >
+          </div>
+
+          <fieldset class="status-filter-group">
+            <legend class="visually-hidden">Filter by status</legend>
+            <label class="status-pill-radio">
+              <input type="radio" name="statusFilter" value="all" checked>
+              <span>All</span>
+            </label>
+            <label class="status-pill-radio">
+              <input type="radio" name="statusFilter" value="published">
+              <span>Published</span>
+            </label>
+            <label class="status-pill-radio">
+              <input type="radio" name="statusFilter" value="draft">
+              <span>Drafts</span>
+            </label>
+          </fieldset>
+
+          <div class="filter-bar__selects">
+            <label for="categoryFilterSelect" class="visually-hidden">Filter by category</label>
+            <select id="categoryFilterSelect" class="select">
+              <option value="all">All Topics</option>
+            </select>
+
+            <label for="sortBlogsSelect" class="visually-hidden">Sort articles</label>
+            <select id="sortBlogsSelect" class="select">
+              <option value="newest">Newest First</option>
+              <option value="oldest">Oldest First</option>
+              <option value="title">Title (A–Z)</option>
+              <option value="seo">SEO Score (High–Low)</option>
+            </select>
+          </div>
+        </search>
+
+        <!-- Filtered Results Counter -->
+        <div class="results-bar">
+          <p id="resultsCountText" class="results-bar__text" role="status" aria-live="polite">Loading articles...</p>
+        </div>
+
+        <!-- Articles List -->
+        <div id="postsListContainer" class="posts-list"></div>
+      </section>
+
+      <!-- ==================================================================
+           3B. 4-STEP EDITORIAL STUDIO
+           ================================================================== -->
+      <section id="blogEditorView" aria-label="Blog article editor" hidden>
+        <!-- Sticky Top Command Bar -->
+        <div class="editor-commandbar">
+          <div class="editor-commandbar__left">
+            <button type="button" id="backToListBtn" class="btn btn--outline btn--sm">
+              &larr; All Articles
+            </button>
+            <span id="unsavedIndicator" class="unsaved-pill" hidden>Unsaved changes</span>
+          </div>
+
+          <nav class="step-tabs" role="tablist" aria-label="Article editor steps">
+            <button type="button" role="tab" class="step-tab is-active" id="tabBtn-essentials" aria-selected="true" aria-controls="tab-essentials" data-tab="tab-essentials">
+              <span class="step-tab__num">1</span>
+              <span>Essentials &amp; Cover</span>
+            </button>
+            <button type="button" role="tab" class="step-tab" id="tabBtn-write" aria-selected="false" aria-controls="tab-write" data-tab="tab-write">
+              <span class="step-tab__num">2</span>
+              <span>Write Article</span>
+            </button>
+            <button type="button" role="tab" class="step-tab" id="tabBtn-faqs" aria-selected="false" aria-controls="tab-faqs" data-tab="tab-faqs">
+              <span class="step-tab__num">3</span>
+              <span>FAQs <span class="tab-count" id="faqTabCount">0</span></span>
+            </button>
+            <button type="button" role="tab" class="step-tab" id="tabBtn-seo" aria-selected="false" aria-controls="tab-seo" data-tab="tab-seo">
+              <span class="step-tab__num">4</span>
+              <span>SEO <span class="tab-count" id="seoTabScore">0%</span></span>
+            </button>
+          </nav>
+
+          <div class="editor-commandbar__right">
+            <button type="button" id="previewArticleBtn" class="btn btn--outline btn--sm">Preview</button>
+            <button type="button" id="saveDraftBtn" class="btn btn--outline btn--sm">Save Draft</button>
+            <button type="button" id="publishBlogBtn" class="btn btn--primary btn--sm">Publish Live</button>
+          </div>
+        </div>
+
+        <form id="editorForm" novalidate>
+          <input type="hidden" id="editId" name="id">
+
+          <!-- ==============================================================
+               STEP 1: ESSENTIALS & COVER MEDIA
+               ============================================================== -->
+          <div id="tab-essentials" role="tabpanel" aria-labelledby="tabBtn-essentials" class="editor-pane">
+            <div class="studio-card">
+              <div class="studio-card__head">
+                <div>
+                  <h2 class="studio-card__title" tabindex="-1">Article Essentials</h2>
+                  <p class="studio-card__sub">Set your headline, summary, category, and publication schedule.</p>
+                </div>
+              </div>
+
+              <div class="field">
+                <label class="field__label" for="editTitle">
+                  <span>Article Title (Main H1 Heading) <span class="req" aria-hidden="true">*</span></span>
+                  <span class="field__hint" id="titleCharHint">0 characters</span>
+                </label>
+                <input
+                  type="text"
+                  id="editTitle"
+                  name="title"
+                  class="input input--title-xl"
+                  placeholder="e.g. Why Luxury Villas in Dundigal Are Hyderabad's Smartest 2026 Investment"
+                  required
+                  aria-invalid="false"
+                  data-error="editTitleError"
+                >
+                <div id="editTitleError" class="field__error">
+                  <span role="img" aria-label="Error">!</span> Please enter a clear title before saving or publishing.
+                </div>
+              </div>
+
+              <div class="field">
+                <label class="field__label" for="editSubtitle">
+                  <span>Short Excerpt / Intro Summary</span>
+                  <span class="field__hint">Used in article previews &amp; fallback meta description</span>
+                </label>
+                <textarea
+                  id="editSubtitle"
+                  name="subtitle"
+                  class="textarea"
+                  rows="2"
+                  placeholder="Write a crisp 1–2 sentence overview of what readers will learn..."
+                ></textarea>
+              </div>
+
+              <div class="field-grid-4">
+                <div class="field">
+                  <label class="field__label" for="editCategory">Topic / Category</label>
+                  <input
+                    type="text"
+                    id="editCategory"
+                    name="category"
+                    class="input"
+                    list="skdCategoriesList"
+                    placeholder="e.g. Luxury Villas"
+                  >
+                  <datalist id="skdCategoriesList">
+                    <option value="Luxury Villas"></option>
+                    <option value="Dundigal Real Estate"></option>
+                    <option value="Buyer Guide"></option>
+                    <option value="Investment Insights"></option>
+                    <option value="Hyderabad Infrastructure"></option>
+                    <option value="Luxury Lifestyle"></option>
+                    <option value="Real Estate Insights"></option>
+                  </datalist>
+                </div>
+
+                <div class="field">
+                  <label class="field__label" for="editPublishDate">Publish Date</label>
+                  <input type="date" id="editPublishDate" name="publishDate" class="input">
+                </div>
+
+                <div class="field">
+                  <label class="field__label" for="editReadTime">
+                    <span>Reading Time</span>
+                    <button type="button" id="autoReadTimeBtn" class="inline-action-btn">Auto</button>
+                  </label>
+                  <input type="text" id="editReadTime" name="readTime" class="input" placeholder="e.g. 5 min Read">
+                </div>
+
+                <div class="field">
+                  <label class="field__label" for="editAuthor">Author / Publisher</label>
+                  <input type="text" id="editAuthor" name="authorName" class="input" value="Sri Karthikeya Developers">
+                </div>
+              </div>
+            </div>
+
+            <!-- Cover Photo Studio -->
+            <div class="studio-card">
+              <div class="studio-card__head">
+                <div>
+                  <h2 class="studio-card__title">Cover Image &amp; Media SEO</h2>
+                  <p class="studio-card__sub">Upload a landscape photo (1600 &times; 1066 px recommended), drag &amp; drop an image, or pick from the SKD Project Gallery.</p>
+                </div>
+              </div>
+
+              <div class="cover-studio" id="coverDropZone">
+                <div class="cover-studio__preview-wrap">
+                  <img id="editImagePreview" src="assets/images/twilight-villas.jpg" alt="Selected cover preview" class="cover-studio__img">
+                  <span class="cover-studio__drop-hint">Drop image here to upload</span>
+                </div>
+
+                <div class="cover-studio__controls">
+                  <div class="cover-studio__buttons">
+                    <label class="btn btn--primary btn--sm" for="imageFileInput" tabindex="0">
+                      <span>Upload from Computer</span>
+                      <input type="file" id="imageFileInput" accept="image/jpeg,image/png,image/webp" class="visually-hidden">
+                    </label>
+                    <button type="button" id="openMediaGalleryBtn" class="btn btn--outline btn--sm">
+                      Choose from SKD Gallery
+                    </button>
+                  </div>
+
+                  <div class="field">
+                    <label class="field__label" for="editImage">
+                      <span>Image Path or URL</span>
+                    </label>
+                    <input
+                      type="text"
+                      id="editImage"
+                      name="coverImage"
+                      class="input"
+                      autocorrect="off"
+                      autocapitalize="none"
+                      spellcheck="false"
+                      placeholder="assets/images/twilight-villas.jpg"
+                    >
+                  </div>
+
+                  <div class="field-grid-2">
+                    <div class="field" style="margin-bottom:0;">
+                      <label class="field__label" for="editImageAlt">
+                        <span>Descriptive Alt Text (SEO &amp; Accessibility)</span>
+                      </label>
+                      <input
+                        type="text"
+                        id="editImageAlt"
+                        name="coverImageAlt"
+                        class="input"
+                        placeholder="Describe the villa or scene with Hyderabad location..."
+                      >
+                    </div>
+                    <div class="field" style="margin-bottom:0;">
+                      <label class="field__label" for="editImageCaption">
+                        <span>Caption (Optional)</span>
+                      </label>
+                      <input
+                        type="text"
+                        id="editImageCaption"
+                        name="coverImageCaption"
+                        class="input"
+                        placeholder="Optional caption below the hero photo"
+                      >
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="step-footer-nav">
+                <span></span>
+                <button type="button" class="btn btn--primary" data-goto-tab="tab-write">
+                  Next: Write Article &rarr;
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- ==============================================================
+               STEP 2: VISUAL ARTICLE WRITER
+               ============================================================== -->
+          <div id="tab-write" role="tabpanel" aria-labelledby="tabBtn-write" class="editor-pane" hidden>
+            <div class="studio-card">
+              <div class="studio-card__head">
+                <div>
+                  <h2 class="studio-card__title" tabindex="-1">Visual Article Editor</h2>
+                  <p class="studio-card__sub">Write directly or paste cleanly from Google Docs / Word. Every <strong>H2 Heading</strong> automatically builds your structured article sections.</p>
+                </div>
+              </div>
+
+              <div class="writer-layout">
+                <!-- Left: Document Canvas -->
+                <div class="writer-canvas-shell">
+                  <div
+                    id="visualEditor"
+                    class="writer-canvas"
+                    contenteditable="true"
+                    spellcheck="true"
+                    role="textbox"
+                    aria-multiline="true"
+                    aria-label="Article body content editor"
+                  ></div>
+                </div>
+
+                <!-- Right: Sticky Formatting & Outline Inspector -->
+                <aside class="writer-inspector" aria-label="Formatting tools and live outline">
+                  <div class="inspector-section">
+                    <h3 class="inspector-title">Structure</h3>
+                    <div class="tool-stack">
+                      <button type="button" class="tool-btn" data-cmd="formatBlock" data-val="P">
+                        <span class="tool-btn__glyph">&para;</span>
+                        <span>Normal Paragraph</span>
+                      </button>
+                      <button type="button" class="tool-btn" data-cmd="formatBlock" data-val="H2">
+                        <span class="tool-btn__glyph">H2</span>
+                        <span>Main Section Heading</span>
+                      </button>
+                      <button type="button" class="tool-btn" data-cmd="formatBlock" data-val="H3">
+                        <span class="tool-btn__glyph">H3</span>
+                        <span>Sub-heading</span>
+                      </button>
+                      <button type="button" class="tool-btn" data-cmd="formatBlock" data-val="BLOCKQUOTE">
+                        <span class="tool-btn__glyph">&ldquo;</span>
+                        <span>Highlight Quote</span>
+                      </button>
+                    </div>
+                  </div>
+
+                  <div class="inspector-section">
+                    <h3 class="inspector-title">Formatting &amp; Lists</h3>
+                    <div class="tool-grid-2">
+                      <button type="button" class="tool-btn" data-cmd="bold" title="Bold (Ctrl+B)">
+                        <strong>B</strong> <span>Bold</span>
+                      </button>
+                      <button type="button" class="tool-btn" data-cmd="italic" title="Italic (Ctrl+I)">
+                        <em>I</em> <span>Italic</span>
+                      </button>
+                      <button type="button" class="tool-btn" data-cmd="insertUnorderedList">
+                        <span>&bull;</span> <span>Bullets</span>
+                      </button>
+                      <button type="button" class="tool-btn" data-cmd="insertOrderedList">
+                        <span>1.</span> <span>Numbers</span>
+                      </button>
+                      <button type="button" class="tool-btn" id="openLinkDialogBtn">
+                        <span>Link</span>
+                      </button>
+                      <button type="button" class="tool-btn" data-cmd="removeFormat">
+                        <span>Clear</span>
+                      </button>
+                    </div>
+                  </div>
+
+                  <div class="inspector-section">
+                    <h3 class="inspector-title">Document Metrics</h3>
+                    <dl class="metrics-grid">
+                      <div><dt>Words</dt><dd id="metricWords">0</dd></div>
+                      <div><dt>Read Time</dt><dd id="metricReadTime">1 min</dd></div>
+                      <div><dt>Sections</dt><dd id="metricSections">0</dd></div>
+                      <div><dt>Characters</dt><dd id="metricChars">0</dd></div>
+                    </dl>
+                  </div>
+
+                  <div class="inspector-section">
+                    <h3 class="inspector-title">Live Section Outline</h3>
+                    <div id="autoTocChips" class="outline-list"></div>
+                  </div>
+                </aside>
+              </div>
+            </div>
+
+            <!-- Conclusion, Contact CTA & References -->
+            <div class="studio-card">
+              <div class="studio-card__head">
+                <div>
+                  <h2 class="studio-card__title">Conclusion, Contact Callout &amp; References</h2>
+                  <p class="studio-card__sub">Wrap up your article with a clear closing takeaway and optional SKD sales callout card.</p>
+                </div>
+              </div>
+
+              <div class="field">
+                <label class="field__label" for="editConclusionHeading">Conclusion Heading</label>
+                <input type="text" id="editConclusionHeading" name="conclusionHeading" class="input" placeholder="e.g. Conclusion">
+              </div>
+
+              <div class="field">
+                <label class="field__label" for="editConclusionText">Conclusion Paragraphs (Blank line separates paragraphs)</label>
+                <textarea id="editConclusionText" name="conclusionText" class="textarea" rows="4" placeholder="Summarize your key points and guide the reader on their next step..."></textarea>
+              </div>
+
+              <div class="cta-toggle-box">
+                <div class="checkbox-row">
+                  <input type="checkbox" id="editIncludeCta" name="includeContactCta">
+                  <label for="editIncludeCta">Show Sri Karthikeya Developers Contact Callout Card at bottom of article</label>
+                </div>
+
+                <div id="ctaFieldsWrap" class="cta-fields" hidden>
+                  <div class="field">
+                    <label class="field__label" for="editCtaHeading">Callout Heading</label>
+                    <input type="text" id="editCtaHeading" class="input" value="Contact Sri Karthikeya Developers">
+                  </div>
+                  <div class="field">
+                    <label class="field__label" for="editCtaBody">Callout Message</label>
+                    <textarea id="editCtaBody" class="textarea" rows="2"></textarea>
+                  </div>
+                  <div class="field" style="margin-bottom:0;">
+                    <label class="field__label" for="editCtaBullets">Key Contact Highlights (One per line)</label>
+                    <textarea id="editCtaBullets" class="textarea" rows="3"></textarea>
+                  </div>
+                </div>
+              </div>
+
+              <div class="field" style="margin-top:1.25rem;margin-bottom:0;">
+                <label class="field__label" for="editReferences">References / Citations (Optional, one per line)</label>
+                <textarea id="editReferences" name="references" class="textarea" rows="2" placeholder="e.g. [1] HMDA Master Plan 2041 Documentation..."></textarea>
+              </div>
+
+              <div class="step-footer-nav">
+                <button type="button" class="btn btn--outline" data-goto-tab="tab-essentials">&larr; Essentials</button>
+                <button type="button" class="btn btn--primary" data-goto-tab="tab-faqs">Next: FAQs &amp; Schema &rarr;</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- ==============================================================
+               STEP 3: FAQS & SCHEMA BUILDER
+               ============================================================== -->
+          <div id="tab-faqs" role="tabpanel" aria-labelledby="tabBtn-faqs" class="editor-pane" hidden>
+            <div class="studio-card">
+              <div class="studio-card__head">
+                <div>
+                  <h2 class="studio-card__title" tabindex="-1">Frequently Asked Questions (FAQ Schema)</h2>
+                  <p class="studio-card__sub">Add question-based answers to boost Google &amp; AI search visibility. Each FAQ automatically generates <code>FAQPage</code> JSON-LD markup.</p>
+                </div>
+                <button type="button" id="addFaqBtn" class="btn btn--primary btn--sm">+ Add Question</button>
+              </div>
+
+              <div class="field">
+                <label class="field__label" for="editFaqsHeading">FAQ Section Heading</label>
+                <input type="text" id="editFaqsHeading" name="faqsHeading" class="input" value="Frequently Asked Questions">
+              </div>
+
+              <div id="faqsContainer" class="faq-builder-list"></div>
+
+              <div class="step-footer-nav">
+                <button type="button" class="btn btn--outline" data-goto-tab="tab-write">&larr; Write Article</button>
+                <button type="button" class="btn btn--primary" data-goto-tab="tab-seo">Next: SEO &amp; Previews &rarr;</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- ==============================================================
+               STEP 4: SEO, SOCIAL & LIVE PREVIEWS
+               ============================================================== -->
+          <div id="tab-seo" role="tabpanel" aria-labelledby="tabBtn-seo" class="editor-pane" hidden>
+            <div class="seo-split">
+              <!-- Left: SEO Meta Fields -->
+              <div class="studio-card">
+                <div class="studio-card__head">
+                  <div>
+                    <h2 class="studio-card__title" tabindex="-1">SEO Meta Tags &amp; URL Slug</h2>
+                    <p class="studio-card__sub">Fine-tune how this article appears on Google Search, WhatsApp, and social platforms.</p>
+                  </div>
+                </div>
+
+                <div class="field">
+                  <label class="field__label" for="editMetaTitle">
+                    <span>Meta Title</span>
+                    <span class="char-counter" id="metaTitleCount">0 / 60</span>
+                  </label>
+                  <input type="text" id="editMetaTitle" name="metaTitle" class="input" placeholder="e.g. Luxury Villas in Dundigal Hyderabad | Sri Karthikeya Developers">
+                  <div class="meter-track" aria-hidden="true"><span class="meter-fill" id="metaTitleMeter"></span></div>
+                </div>
+
+                <div class="field">
+                  <label class="field__label" for="editMetaDesc">
+                    <span>Meta Description</span>
+                    <span class="char-counter" id="metaDescCount">0 / 160</span>
+                  </label>
+                  <textarea id="editMetaDesc" name="metaDescription" class="textarea" rows="3" placeholder="Write a compelling 140–160 character summary for Google search results..."></textarea>
+                  <div class="meter-track" aria-hidden="true"><span class="meter-fill" id="metaDescMeter"></span></div>
+                </div>
+
+                <div class="field">
+                  <label class="field__label" for="editSlug">
+                    <span>URL Slug</span>
+                    <button type="button" id="regenSlugBtn" class="inline-action-btn">Generate from Title</button>
+                  </label>
+                  <input
+                    type="text"
+                    id="editSlug"
+                    name="slug"
+                    class="input"
+                    autocorrect="off"
+                    autocapitalize="none"
+                    spellcheck="false"
+                    placeholder="e.g. luxury-villas-in-dundigal-hyderabad"
+                  >
+                </div>
+
+                <div class="field" style="margin-bottom:0;">
+                  <label class="field__label" for="editKeywords">
+                    <span>Focus Keywords (Comma separated)</span>
+                  </label>
+                  <input type="text" id="editKeywords" name="keywords" class="input" placeholder="Luxury Villas in Hyderabad, Rock Palms Dundigal, Gated Communities">
+                  <div id="keywordChipsPreview" class="keyword-chips" aria-label="Detected focus keywords"></div>
+                </div>
+              </div>
+
+              <!-- Right: Live SEO Readiness Checklist -->
+              <aside class="studio-card seo-score-card" aria-label="SEO readiness checklist">
+                <div class="seo-score-head">
+                  <div>
+                    <p class="eyebrow">SEO Health</p>
+                    <h2 class="studio-card__title">Readiness Score</h2>
+                  </div>
+                  <strong class="seo-score-num" id="seoScoreBig">0%</strong>
+                </div>
+                <div class="meter-track meter-track--lg" aria-hidden="true">
+                  <span class="meter-fill" id="seoScoreMeter"></span>
+                </div>
+                <ul class="seo-checklist" id="seoChecklist"></ul>
+              </aside>
+            </div>
+
+            <!-- Dual Live Previews (Google SERP + Social Card) -->
+            <div class="studio-card">
+              <div class="studio-card__head">
+                <div>
+                  <h2 class="studio-card__title">Live Search &amp; Social Previews</h2>
+                  <p class="studio-card__sub">Verify how your article looks before publishing live.</p>
+                </div>
+              </div>
+
+              <div class="preview-pair">
+                <div>
+                  <p class="preview-label">Google Search Result (SERP)</p>
+                  <div class="serp-card">
+                    <div class="serp-card__site">
+                      <img src="assets/images/skd-logo.svg" alt="" width="20" height="21" aria-hidden="true">
+                      <div>
+                        <span class="serp-card__brand">Sri Karthikeya Developers</span>
+                        <span class="serp-card__url" id="serpUrl">https://www.karthikeya.net/blogs?slug=your-article</span>
+                      </div>
+                    </div>
+                    <div class="serp-card__title" id="serpTitle">Article Meta Title | Sri Karthikeya Developers</div>
+                    <p class="serp-card__desc" id="serpDesc">Your meta description will appear here in Google search results...</p>
+                  </div>
+                </div>
+
+                <div>
+                  <p class="preview-label">Social Share Card (WhatsApp / LinkedIn / X)</p>
+                  <div class="og-card">
+                    <img id="ogPreviewImg" src="assets/images/twilight-villas.jpg" alt="" class="og-card__img">
+                    <div class="og-card__body">
+                      <span class="og-card__domain">WWW.KARTHIKEYA.NET</span>
+                      <div class="og-card__title" id="ogPreviewTitle">Article Title</div>
+                      <p class="og-card__desc" id="ogPreviewDesc">Article summary appears here...</p>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="step-footer-nav">
+                <button type="button" class="btn btn--outline" data-goto-tab="tab-faqs">&larr; FAQs &amp; Schema</button>
+                <div style="display:flex;gap:0.625rem;flex-wrap:wrap;">
+                  <button type="button" id="footerSaveDraftBtn" class="btn btn--outline">Save as Draft</button>
+                  <button type="button" id="footerPublishBtn" class="btn btn--primary">Publish Live Now</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </form>
+      </section>
+    </div>
+  </main>
+
+  <!-- ======================================================================
+       4. NATIVE TOP-LAYER MODALS (<dialog> per Modern Web Guidance)
+       ====================================================================== -->
+
+  <!-- Modal 1: Full-Page Live Article Preview (Desktop / Mobile Switch) -->
+  <dialog id="previewModal" class="studio-dialog studio-dialog--xl" closedby="any" aria-labelledby="previewModalTitle">
+    <div class="studio-dialog__header">
+      <h1 id="previewModalTitle" class="studio-dialog__title">Live Article Preview</h1>
+      <div class="preview-device-toggle" role="group" aria-label="Preview viewport size">
+        <button type="button" class="device-btn is-active" data-preview-device="desktop" aria-pressed="true">Desktop</button>
+        <button type="button" class="device-btn" data-preview-device="mobile" aria-pressed="false">Mobile</button>
+      </div>
+      <button type="button" class="btn btn--outline btn--sm" commandfor="previewModal" command="close">Close</button>
+    </div>
+    <div class="preview-iframe-stage" id="previewIframeStage">
+      <iframe id="previewIframe" class="preview-iframe" title="Live SKD Blog Article Preview"></iframe>
+    </div>
+  </dialog>
+
+  <!-- Modal 2: Delete Article Confirmation (Safe Action Autofocused) -->
+  <dialog id="confirmDeleteDialog" class="studio-dialog studio-dialog--sm" closedby="any" aria-labelledby="deleteDialogTitle">
+    <h1 id="deleteDialogTitle" class="studio-dialog__title">Delete this article?</h1>
+    <p id="deleteDialogBody" class="studio-dialog__text">This will permanently remove the article from your library and live blogs page.</p>
+    <form method="dialog" class="studio-dialog__actions">
+      <button type="submit" value="cancel" class="btn btn--outline" autofocus>Cancel</button>
+      <button type="submit" value="delete" class="btn btn--danger">Delete Article</button>
+    </form>
+  </dialog>
+
+  <!-- Modal 3: Unsaved Changes Guard -->
+  <dialog id="unsavedDialog" class="studio-dialog studio-dialog--sm" closedby="any" aria-labelledby="unsavedDialogTitle">
+    <h1 id="unsavedDialogTitle" class="studio-dialog__title">Leave with unsaved changes?</h1>
+    <p class="studio-dialog__text">You have edits that have not been saved yet. Discard them or stay to finish saving?</p>
+    <form method="dialog" class="studio-dialog__actions">
+      <button type="submit" value="stay" class="btn btn--outline" autofocus>Keep Editing</button>
+      <button type="submit" value="discard" class="btn btn--danger">Discard Changes</button>
+    </form>
+  </dialog>
+
+  <!-- Modal 4: Insert Link Modal (Replaces window.prompt) -->
+  <dialog id="linkDialog" class="studio-dialog studio-dialog--sm" closedby="any" aria-labelledby="linkDialogTitle">
+    <h1 id="linkDialogTitle" class="studio-dialog__title">Insert Hyperlink</h1>
+    <form id="linkDialogForm" class="form-stack" style="margin-top:1rem;">
+      <div class="field" style="margin-bottom:0.85rem;">
+        <label class="field__label" for="linkUrlInput">Link URL <span class="req" aria-hidden="true">*</span></label>
+        <input
+          type="url"
+          id="linkUrlInput"
+          class="input"
+          placeholder="https://www.karthikeya.net/ongoing-projects.html"
+          autocorrect="off"
+          autocapitalize="none"
+          spellcheck="false"
+          required
+          autofocus
+        >
+      </div>
+      <div class="field" style="margin-bottom:0.85rem;">
+        <label class="field__label" for="linkTextInput">Link Label (Optional if text is highlighted)</label>
+        <input type="text" id="linkTextInput" class="input" placeholder="e.g. Explore Rock Palms Villas">
+      </div>
+      <div class="checkbox-row" style="margin-bottom:1.15rem;">
+        <input type="checkbox" id="linkNewTabInput" checked>
+        <label for="linkNewTabInput">Open link in a new tab</label>
+      </div>
+      <div class="studio-dialog__actions">
+        <button type="button" class="btn btn--outline" commandfor="linkDialog" command="close">Cancel</button>
+        <button type="submit" class="btn btn--primary">Insert Link</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- Modal 5: Built-in SKD Media Gallery Picker -->
+  <dialog id="mediaGalleryDialog" class="studio-dialog studio-dialog--lg" closedby="any" aria-labelledby="mediaDialogTitle">
+    <div class="studio-dialog__header">
+      <h1 id="mediaDialogTitle" class="studio-dialog__title">SKD Project Media Gallery</h1>
+      <button type="button" class="btn btn--outline btn--sm" commandfor="mediaGalleryDialog" command="close">Close</button>
+    </div>
+    <p class="studio-dialog__text" style="margin-top:0.5rem;">Click any verified SKD photo to set it as your article cover image.</p>
+    <div id="mediaGalleryGrid" class="media-gallery-grid"></div>
+  </dialog>
+
+  <!-- ======================================================================
+       5. ACCESSIBLE POPOVER TOAST REGION (popover="manual" per MWG)
+       ====================================================================== -->
+  <div role="region" aria-label="Notifications" class="toast-region" id="toastRegion"></div>
+
+  <!-- Feature-Detected Progressive Polyfills (MWG Compliant) -->
+  <script type="module">
+    if (!('commandForElement' in HTMLButtonElement.prototype)) {
+      import('https://esm.run/invokers-polyfill').catch(() => {});
+    }
+    if (!Object.hasOwn(HTMLElement.prototype, 'popover')) {
+      import('https://unpkg.com/@oddbird/popover-polyfill@latest/dist/popover.min.js').catch(() => {});
+    }
+  </script>
+  <script type="module" src="admin.js"></script>
+</body>
+</html>

@@ -944,7 +944,7 @@ document.addEventListener('input', (event) => {
 });
 document.addEventListener('invalid', (event) => syncFieldAriaInvalid(event.target), true);
 
-const FORMSPREE_ENDPOINT = 'https://formspree.io/f/xpwqobwj';
+const MAILER_ENDPOINTS = ['mailer.php', '/api/mailer'];
 const BROCHURE_PDF_URL = 'assets/brochure/Karthikeya-Rock-Palms-Brochure.pdf';
 const BROCHURE_PDF_FILENAME = 'Karthikeya-Rock-Palms-Brochure.pdf';
 
@@ -956,6 +956,48 @@ const triggerBrochureDownload = () => {
   document.body.appendChild(link);
   link.click();
   document.body.removeChild(link);
+};
+
+const submitSkdEnquiry = async (payload, formType) => {
+  const body = JSON.stringify({
+    ...payload,
+    type: formType,
+    website: '',
+  });
+
+  let lastError = 'Submission failed';
+
+  for (const endpoint of MAILER_ENDPOINTS) {
+    try {
+      const res = await fetch(endpoint, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+        body,
+      });
+
+      const text = await res.text();
+      const trimmed = text.trim();
+      const result = trimmed.startsWith('{') ? JSON.parse(trimmed) : null;
+
+      if (!result) {
+        // Static host (e.g. Vercel serving .php as plain text) -> try next endpoint (/api/mailer)
+        continue;
+      }
+
+      if (res.ok && (result.success === true || result.status === 'success')) {
+        return { ok: true, message: result.message || '' };
+      }
+
+      lastError = result.message || `Submission failed (${res.status})`;
+      throw new Error(lastError);
+    } catch (err) {
+      if (err instanceof Error && err.message === lastError) {
+        throw err;
+      }
+    }
+  }
+
+  throw new Error(lastError);
 };
 
 document.querySelectorAll('form[data-skd-form]').forEach((form) => {
@@ -996,13 +1038,8 @@ document.querySelectorAll('form[data-skd-form]').forEach((form) => {
     };
 
     try {
-      const response = await fetch(FORMSPREE_ENDPOINT, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
-        body: JSON.stringify({ ...payload, type: formType }),
-      });
-
-      if (response.ok) {
+      const result = await submitSkdEnquiry(payload, formType);
+      if (result.ok) {
         if (formType === 'BROCHER_REQUEST') {
           showBrochureSuccess();
         } else {
@@ -1011,21 +1048,17 @@ document.querySelectorAll('form[data-skd-form]').forEach((form) => {
             statusEl.className = 'form-status is-visible is-success';
             statusEl.textContent =
               formType === 'CONTACT_US'
-                ? 'Message sent successfully. Thank you for contacting Sri Karthikeya Developers — our team will get in touch with you shortly.'
-                : 'Thank You! Your Booking Request Has Been Received. Your booking request has been successfully submitted. Our team will get in touch with you shortly to confirm your appointment and provide further details.';
+                ? 'Message sent successfully. We have received your enquiry and sent a confirmation email to your inbox — our team will get in touch with you shortly.'
+                : 'Thank You! Your Booking Request Has Been Received. A confirmation email has been sent to your inbox, and our team will contact you shortly to confirm your appointment.';
           }
         }
-      } else if (formType === 'BROCHER_REQUEST') {
-        showBrochureSuccess();
-      } else {
-        throw new Error('Submission failed');
       }
     } catch {
       if (formType === 'BROCHER_REQUEST') {
         showBrochureSuccess();
       } else if (statusEl) {
         statusEl.className = 'form-status is-visible is-error';
-        statusEl.textContent = 'Failed to send message. Please call us directly at +91 952 645 6789.';
+        statusEl.textContent = 'Could not send right now. Please call us directly at +91 952 645 6789 or email sales@karthikeya.net.';
       }
     } finally {
       if (submitBtn) {
@@ -2441,24 +2474,114 @@ const blogsDirectoryView = document.getElementById('blogs-directory-view');
 const blogArticleView = document.getElementById('blog-article-view');
 
 if (blogsDirectoryView && blogArticleView) {
-  const blogCards = Array.from(blogsDirectoryView.querySelectorAll('.blog-card'));
+  const blogsGridEl = document.getElementById('blogs-cards-grid');
   const topPaginationEl = document.getElementById('blogs-page-tabs');
   const bottomPaginationEl = document.getElementById('blogs-bottom-pagination');
   const BLOG_PAGINATION_THRESHOLD = 10;
   const BLOGS_PER_PAGE = 9;
 
-  // Keep all blogs in a single view until the blog count reaches 10+ articles
-  if (blogCards.length < BLOG_PAGINATION_THRESHOLD) {
-    blogCards.forEach((card) => card.classList.remove('is-hidden-page'));
-    if (topPaginationEl) {
-      topPaginationEl.classList.add('is-hidden');
-      topPaginationEl.hidden = true;
+  const escBlogText = (str = '') =>
+    String(str)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#039;');
+
+  const sanitizeCmsHtml = (raw = '') =>
+    String(raw || '')
+      .replace(/<\s*(script|iframe|object|embed|style|link|meta)[^>]*>[\s\S]*?<\s*\/\s*\1\s*>/gi, '')
+      .replace(/<\s*(script|iframe|object|embed|style|link|meta|base)[^>]*\/?>/gi, '')
+      .replace(/\son[a-z]+\s*=\s*(?:"[^"]*"|'[^']*'|[^\s>]+)/gi, '')
+      .replace(/(href|src)\s*=\s*(["'])\s*(?:javascript|vbscript|data:text\/html):[^"']*\2/gi, '$1="#"');
+
+  const normalizeCmsBlog = (item) => {
+    const slug = item.slug || '';
+    const title = item.title || item.name || 'Untitled Article';
+    const date = item.displayDate || item.date || item.publishDate || '';
+    const timeReq = item.readTime || item.timeReq || '5 min Read';
+    const coverImage = item.coverImage || 'assets/images/twilight-villas.jpg';
+    const coverImageAlt = item.coverImageAlt || title;
+
+    const schemas = [];
+    const canonical = `https://www.karthikeya.net/blogs?slug=${encodeURIComponent(slug)}`;
+    schemas.push({
+      '@context': 'https://schema.org',
+      '@type': 'BlogPosting',
+      headline: title,
+      description: item.metaDescription || item.subtitle || '',
+      image: coverImage.startsWith('http') ? coverImage : `https://www.karthikeya.net/${coverImage.replace(/^\/+/, '')}`,
+      datePublished: item.publishDate || '',
+      dateModified: (item.updatedAt || item.publishDate || '').slice(0, 10),
+      mainEntityOfPage: { '@type': 'WebPage', '@id': canonical },
+      author: { '@type': 'Organization', name: item.authorName || 'Sri Karthikeya Developers', url: 'https://www.karthikeya.net/' },
+      publisher: { '@type': 'Organization', name: 'Sri Karthikeya Developers', url: 'https://www.karthikeya.net/' },
+      articleSection: item.category || 'Real Estate',
+      keywords: Array.isArray(item.keywords) ? item.keywords : [],
+      inLanguage: 'en-IN',
+    });
+
+    if (Array.isArray(item.faqs) && item.faqs.length) {
+      schemas.push({
+        '@context': 'https://schema.org',
+        '@type': 'FAQPage',
+        mainEntity: item.faqs
+          .filter((f) => f && f.question)
+          .map((f) => ({
+            '@type': 'Question',
+            name: f.question,
+            acceptedAnswer: { '@type': 'Answer', text: f.answer || '' },
+          })),
+      });
     }
-    if (bottomPaginationEl) {
-      bottomPaginationEl.classList.add('is-hidden');
-      bottomPaginationEl.hidden = true;
+
+    return {
+      isCmsFormat: true,
+      id: item.id,
+      slug,
+      name: title,
+      category: item.category || 'Real Estate Insights',
+      publishDate: item.publishDate || '',
+      date,
+      timeReq,
+      coverImage,
+      coverImageAlt,
+      coverImageCaption: item.coverImageCaption || '',
+      introHtml: item.introHtml || '',
+      sections: Array.isArray(item.sections) ? item.sections : [],
+      conclusionHeading: item.conclusionHeading || 'Conclusion',
+      conclusionHtml: item.conclusionHtml || '',
+      includeContactCta: Boolean(item.includeContactCta),
+      contactCta: item.contactCta || null,
+      faqsHeading: item.faqsHeading || 'Frequently Asked Questions',
+      faqs: Array.isArray(item.faqs) ? item.faqs : [],
+      references: Array.isArray(item.references) ? item.references : [],
+      seo: {
+        title: item.metaTitle || `${title} | Sri Karthikeya Developers`,
+        description: item.metaDescription || item.subtitle || '',
+        schemas,
+      },
+      status: item.status || 'published',
+    };
+  };
+
+  let activeBlogsData = [...SKD_BLOGS_DATA].reverse();
+
+  const setupBlogPagination = () => {
+    const blogCards = Array.from(blogsDirectoryView.querySelectorAll('.blog-card'));
+    if (blogCards.length < BLOG_PAGINATION_THRESHOLD) {
+      blogCards.forEach((card) => card.classList.remove('is-hidden-page'));
+      if (topPaginationEl) {
+        topPaginationEl.classList.add('is-hidden');
+        topPaginationEl.hidden = true;
+      }
+      if (bottomPaginationEl) {
+        bottomPaginationEl.classList.add('is-hidden');
+        bottomPaginationEl.hidden = true;
+      }
+      return;
     }
-  } else {
+
     const totalPages = Math.ceil(blogCards.length / BLOGS_PER_PAGE);
     let currentBlogPage = 1;
 
@@ -2536,83 +2659,162 @@ if (blogsDirectoryView && blogArticleView) {
     });
 
     setBlogPage(1);
-  }
+  };
+
+  const renderDirectoryCardsFromData = (blogs) => {
+    if (!blogsGridEl || !blogs.length) return;
+    blogsGridEl.innerHTML = blogs
+      .map((blog, idx) => {
+        const slug = escBlogText(blog.slug);
+        const title = escBlogText(blog.name);
+        const alt = escBlogText(blog.coverImageAlt || blog.name);
+        const img = escBlogText(blog.coverImage);
+        const isoDate = escBlogText(blog.publishDate || '');
+        const displayDate = escBlogText(blog.date);
+        const timeReq = escBlogText(blog.timeReq);
+        const priorityAttr = idx < 3 ? 'fetchpriority="high"' : 'loading="lazy"';
+        return `
+          <article class="blog-card" data-blog-index="${idx}" data-blog-slug="${slug}">
+            <a href="?slug=${slug}" class="blog-card__media" data-open-blog="${slug}">
+              <img src="${img}" alt="${alt}" width="1600" height="1066" ${priorityAttr} decoding="async">
+            </a>
+            <div class="blog-card__body">
+              <div class="blog-card__meta">
+                <time datetime="${isoDate}">${displayDate}</time>
+                <span>${timeReq}</span>
+              </div>
+              <h2 class="blog-card__title">
+                <a href="?slug=${slug}" data-open-blog="${slug}">${title}</a>
+              </h2>
+              <div class="blog-card__footer">
+                <a href="?slug=${slug}" class="btn btn--outline-red btn--pill" data-open-blog="${slug}">Read More</a>
+              </div>
+            </div>
+          </article>
+        `;
+      })
+      .join('');
+    setupBlogPagination();
+  };
+
+  setupBlogPagination();
 
   const renderBlogArticle = (slug, pushHistory = true) => {
-    const blog = SKD_BLOGS_DATA.find((b) => b.slug === slug);
+    const blog = activeBlogsData.find((b) => b.slug === slug);
     if (!blog) {
       blogsDirectoryView.classList.remove('is-hidden');
       blogArticleView.classList.add('is-hidden');
       return;
     }
 
-    document.getElementById('blog-article-kicker-text').textContent = blog.name;
+    document.getElementById('blog-article-kicker-text').textContent = blog.category || blog.name;
     document.getElementById('blog-article-title').textContent = blog.name;
-    document.getElementById('blog-breadcrumb-current').textContent = blog.name.slice(0, 42) + '...';
+    document.getElementById('blog-breadcrumb-current').textContent =
+      blog.name.length > 42 ? `${blog.name.slice(0, 42)}...` : blog.name;
     document.getElementById('blog-article-date').textContent = blog.date;
     document.getElementById('blog-article-time').textContent = blog.timeReq;
 
     const coverEl = document.getElementById('blog-article-cover');
     if (coverEl) {
       coverEl.src = blog.coverImage;
-      coverEl.alt = blog.name;
+      coverEl.alt = blog.coverImageAlt || blog.name;
     }
 
     const proseEl = document.getElementById('blog-article-prose');
     if (proseEl) {
       const htmlParts = [];
-      blog.article.introduction?.forEach((p) => {
-        htmlParts.push(`<p>${p}</p>`);
-      });
 
-      blog.article.parts?.forEach((part) => {
-        htmlParts.push(`<h2>${part.label}</h2>`);
-        part.aboveParas?.forEach((p) => htmlParts.push(`<p>${p}</p>`));
-        part.listParas?.forEach((lp) => {
-          if (lp.para) htmlParts.push(`<p>${lp.para}</p>`);
-          if (lp.list?.length) {
-            const tag = lp.type === 'numeric' ? 'ol' : 'ul';
-            const items = lp.list.filter(Boolean).map((li) => `<li>${li}</li>`).join('');
-            htmlParts.push(`<${tag}>${items}</${tag}>`);
-          }
+      if (blog.isCmsFormat) {
+        if (blog.introHtml) htmlParts.push(sanitizeCmsHtml(blog.introHtml));
+        blog.sections.forEach((sec) => {
+          if (sec.heading) htmlParts.push(`<h2>${escBlogText(sec.heading)}</h2>`);
+          if (sec.bodyHtml) htmlParts.push(sanitizeCmsHtml(sec.bodyHtml));
         });
-        part.belowParas?.forEach((p) => htmlParts.push(`<p>${p}</p>`));
-      });
+        if (blog.conclusionHtml) {
+          htmlParts.push(`<h2>${escBlogText(blog.conclusionHeading || 'Conclusion')}</h2>`);
+          htmlParts.push(sanitizeCmsHtml(blog.conclusionHtml));
+        }
+        if (blog.faqs.length) {
+          const faqItemsHtml = blog.faqs
+            .map(
+              (faq) => `
+                <div class="blog-faq-item">
+                  <h3>${escBlogText(faq.question)}</h3>
+                  <p>${escBlogText(faq.answer)}</p>
+                </div>`
+            )
+            .join('');
+          htmlParts.push(
+            `<section class="blog-faq-section" aria-label="Frequently Asked Questions"><h2>${escBlogText(blog.faqsHeading || 'Frequently Asked Questions')}</h2><div class="blog-faq-list">${faqItemsHtml}</div></section>`
+          );
+        }
+        if (blog.includeContactCta && blog.contactCta) {
+          const bulletsHtml = blog.contactCta.bullets?.length
+            ? `<ul>${blog.contactCta.bullets.map((b) => `<li>${escBlogText(b)}</li>`).join('')}</ul>`
+            : '';
+          htmlParts.push(
+            `<div class="blog-contact-callout"><h2>${escBlogText(blog.contactCta.heading)}</h2><p>${escBlogText(blog.contactCta.body)}</p>${bulletsHtml}<div class="blog-contact-callout__actions"><a href="contact-us.html" class="btn btn--primary btn--pill">Contact Us</a><a href="tel:+919526456789" class="btn btn--outline-dark btn--pill">+91 952 645 6789</a></div></div>`
+          );
+        }
+        if (blog.references.length) {
+          htmlParts.push(
+            `<div class="blog-references-box"><strong>References:</strong><br>${blog.references.map(escBlogText).join('<br>')}</div>`
+          );
+        }
+      } else {
+        blog.article.introduction?.forEach((p) => {
+          htmlParts.push(`<p>${p}</p>`);
+        });
 
-      if (blog.article.conclusion) {
-        htmlParts.push(`<h2>${blog.article.conclusion.label}</h2>`);
-        blog.article.conclusion.paras?.forEach((p) => htmlParts.push(`<p>${p}</p>`));
-      }
+        blog.article.parts?.forEach((part) => {
+          htmlParts.push(`<h2>${part.label}</h2>`);
+          part.aboveParas?.forEach((p) => htmlParts.push(`<p>${p}</p>`));
+          part.listParas?.forEach((lp) => {
+            if (lp.para) htmlParts.push(`<p>${lp.para}</p>`);
+            if (lp.list?.length) {
+              const tag = lp.type === 'numeric' ? 'ol' : 'ul';
+              const items = lp.list.filter(Boolean).map((li) => `<li>${li}</li>`).join('');
+              htmlParts.push(`<${tag}>${items}</${tag}>`);
+            }
+          });
+          part.belowParas?.forEach((p) => htmlParts.push(`<p>${p}</p>`));
+        });
 
-      if (blog.article.faqs?.items?.length) {
-        const faqItemsHtml = blog.article.faqs.items
-          .map(
-            (faq) => `
-              <div class="blog-faq-item">
-                <h3>${faq.question}</h3>
-                <p>${faq.answer}</p>
-              </div>
-            `
-          )
-          .join('');
-        htmlParts.push(
-          `<section class="blog-faq-section" aria-label="Frequently Asked Questions"><h2>${blog.article.faqs.heading}</h2><div class="blog-faq-list">${faqItemsHtml}</div></section>`
-        );
-      }
+        if (blog.article.conclusion) {
+          htmlParts.push(`<h2>${blog.article.conclusion.label}</h2>`);
+          blog.article.conclusion.paras?.forEach((p) => htmlParts.push(`<p>${p}</p>`));
+        }
 
-      if (blog.article.contactCta) {
-        const bulletsHtml = blog.article.contactCta.bullets?.length
-          ? `<ul>${blog.article.contactCta.bullets.map((b) => `<li>${b}</li>`).join('')}</ul>`
-          : '';
-        htmlParts.push(
-          `<div class="blog-contact-callout"><h2>${blog.article.contactCta.heading}</h2><p>${blog.article.contactCta.body}</p>${bulletsHtml}<div class="blog-contact-callout__actions"><a href="contact-us.html" class="btn btn--primary btn--pill">Contact Us</a><a href="tel:+919526456789" class="btn btn--outline-dark btn--pill">+91 952 645 6789</a></div></div>`
-        );
-      }
+        if (blog.article.faqs?.items?.length) {
+          const faqItemsHtml = blog.article.faqs.items
+            .map(
+              (faq) => `
+                <div class="blog-faq-item">
+                  <h3>${faq.question}</h3>
+                  <p>${faq.answer}</p>
+                </div>
+              `
+            )
+            .join('');
+          htmlParts.push(
+            `<section class="blog-faq-section" aria-label="Frequently Asked Questions"><h2>${blog.article.faqs.heading}</h2><div class="blog-faq-list">${faqItemsHtml}</div></section>`
+          );
+        }
 
-      if (blog.article.references?.length) {
-        htmlParts.push(
-          `<div class="blog-references-box"><strong>References:</strong><br>${blog.article.references.join('<br>')}</div>`
-        );
+        if (blog.article.contactCta) {
+          const bulletsHtml = blog.article.contactCta.bullets?.length
+            ? `<ul>${blog.article.contactCta.bullets.map((b) => `<li>${b}</li>`).join('')}</ul>`
+            : '';
+          htmlParts.push(
+            `<div class="blog-contact-callout"><h2>${blog.article.contactCta.heading}</h2><p>${blog.article.contactCta.body}</p>${bulletsHtml}<div class="blog-contact-callout__actions"><a href="contact-us.html" class="btn btn--primary btn--pill">Contact Us</a><a href="tel:+919526456789" class="btn btn--outline-dark btn--pill">+91 952 645 6789</a></div></div>`
+          );
+        }
+
+        if (blog.article.references?.length) {
+          htmlParts.push(
+            `<div class="blog-references-box"><strong>References:</strong><br>${blog.article.references.join('<br>')}</div>`
+          );
+        }
       }
 
       proseEl.innerHTML = htmlParts.join('');
@@ -2646,16 +2848,16 @@ if (blogsDirectoryView && blogArticleView) {
     // Populate "Latest Posts" sidebar with the 2 most recent other posts
     const sidebarPostsEl = document.getElementById('blog-sidebar-posts');
     if (sidebarPostsEl) {
-      const others = [...SKD_BLOGS_DATA].reverse().filter((b) => b.slug !== slug).slice(0, 2);
+      const others = activeBlogsData.filter((b) => b.slug !== slug).slice(0, 2);
       sidebarPostsEl.innerHTML = others
         .map(
           (item) => `
-          <a href="?slug=${item.slug}" class="blog-sidebar-item" data-open-blog="${item.slug}">
-            <img src="${item.coverImage}" alt="${item.name}" loading="lazy">
-            <h3 class="blog-sidebar-item__title">${item.name}</h3>
+          <a href="?slug=${escBlogText(item.slug)}" class="blog-sidebar-item" data-open-blog="${escBlogText(item.slug)}">
+            <img src="${escBlogText(item.coverImage)}" alt="${escBlogText(item.coverImageAlt || item.name)}" loading="lazy">
+            <h3 class="blog-sidebar-item__title">${escBlogText(item.name)}</h3>
             <div class="blog-sidebar-item__meta">
-              <span>${item.date}</span>
-              <span>${item.timeReq}</span>
+              <span>${escBlogText(item.date)}</span>
+              <span>${escBlogText(item.timeReq)}</span>
             </div>
           </a>
         `
@@ -2713,14 +2915,37 @@ if (blogsDirectoryView && blogArticleView) {
     }
   });
 
-  // Check initial URL for ?slug=<slug> or /blogs/<slug>
-  const initialParams = new URLSearchParams(window.location.search);
-  const initialSlug =
-    initialParams.get('slug') ||
-    SKD_BLOGS_DATA.find((b) => window.location.pathname.endsWith(b.slug))?.slug;
-  if (initialSlug) {
-    renderBlogArticle(initialSlug, false);
-  }
+  const openInitialSlugIfPresent = () => {
+    const initialParams = new URLSearchParams(window.location.search);
+    const initialSlug =
+      initialParams.get('slug') ||
+      activeBlogsData.find((b) => window.location.pathname.endsWith(b.slug))?.slug;
+    if (initialSlug) {
+      renderBlogArticle(initialSlug, false);
+    }
+  };
+
+  // Load live data/blogs.json (published via SKD Blog Studio); fallback seamlessly to SKD_BLOGS_DATA
+  fetch('data/blogs.json', { cache: 'no-store' })
+    .then((res) => (res.ok ? res.json() : Promise.reject(new Error('No blogs.json'))))
+    .then((json) => {
+      if (!Array.isArray(json) || !json.length) {
+        openInitialSlugIfPresent();
+        return;
+      }
+      const published = json
+        .filter((b) => (b.status || 'published') === 'published')
+        .sort((a, b) => String(b.publishDate || '').localeCompare(String(a.publishDate || '')))
+        .map(normalizeCmsBlog);
+      if (published.length) {
+        activeBlogsData = published;
+        renderDirectoryCardsFromData(published);
+      }
+      openInitialSlugIfPresent();
+    })
+    .catch(() => {
+      openInitialSlugIfPresent();
+    });
 }
 
 /* ==========================================================================
