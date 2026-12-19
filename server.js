@@ -11,7 +11,7 @@ const ROOT = __dirname;
 const DATA_FILE = path.join(ROOT, 'data', 'blogs.json');
 const ENQUIRIES_FILE = path.join(ROOT, 'data', 'enquiries.json');
 const SMTP_CONFIG_FILE = path.join(ROOT, 'smtp.config.json');
-const FORMSUBMIT_AJAX_URL = 'https://formsubmit.co/ajax/jayaramcm.envizon@gmail.com';
+const FORMSUBMIT_AJAX_URL = 'https://formsubmit.co/ajax/sales@karthikeya.net';
 
 function loadSmtpConfig() {
   let fileCfg = {};
@@ -21,14 +21,14 @@ function loadSmtpConfig() {
     }
   } catch (_) {}
   return {
-    host: process.env.SKD_SMTP_HOST || fileCfg.host || 'smtpout.secureserver.net',
+    host: process.env.SKD_SMTP_HOST || fileCfg.host || 'karthikeya.net',
     port: Number(process.env.SKD_SMTP_PORT || fileCfg.port || 465),
-    secure: Boolean(fileCfg.secure || Number(process.env.SKD_SMTP_PORT || fileCfg.port || 465) === 465),
-    user: process.env.SKD_SMTP_USER || fileCfg.user || 'USERNAME',
-    pass: process.env.SKD_SMTP_PASS || fileCfg.pass || 'PASSWORD',
-    fromEmail: process.env.SKD_FROM_EMAIL || fileCfg.fromEmail || 'USERNAME',
+    secure: Boolean(fileCfg.secure ?? Number(process.env.SKD_SMTP_PORT || fileCfg.port || 465) === 465),
+    user: process.env.SKD_SMTP_USER || fileCfg.user || 'sales@karthikeya.net',
+    pass: process.env.SKD_SMTP_PASS || fileCfg.pass || '=pVH%l1wk&Yh~;]+',
+    fromEmail: process.env.SKD_FROM_EMAIL || fileCfg.fromEmail || 'sales@karthikeya.net',
     fromName: process.env.SKD_FROM_NAME || fileCfg.fromName || 'Sri Karthikeya Developers',
-    toEmail: process.env.SKD_TO_EMAIL || fileCfg.toEmail || 'USERNAME',
+    toEmail: process.env.SKD_TO_EMAIL || fileCfg.toEmail || 'sales@karthikeya.net',
   };
 }
 
@@ -54,7 +54,7 @@ function sendSmtpMail({ cfg, toEmail, replyTo, subject, htmlBody }) {
       .join('\r\n');
 
     const rawSock = cfg.secure
-      ? tls.connect({ host: cfg.host, port: cfg.port, servername: cfg.host })
+      ? tls.connect({ host: cfg.host, port: cfg.port, servername: cfg.host, rejectUnauthorized: false })
       : net.connect(cfg.port, cfg.host);
 
     let sock = rawSock;
@@ -88,7 +88,7 @@ function sendSmtpMail({ cfg, toEmail, replyTo, subject, htmlBody }) {
         } else if (stage === 'STARTTLS') {
           stage = 'EHLO_TLS';
           rawSock.removeListener('data', onData);
-          sock = tls.connect({ socket: rawSock, servername: cfg.host }, () => {
+          sock = tls.connect({ socket: rawSock, servername: cfg.host, rejectUnauthorized: false }, () => {
             sock.on('data', onData);
             sock.write('EHLO karthikeya.net\r\n');
           });

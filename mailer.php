@@ -45,16 +45,16 @@ use PHPMailer\PHPMailer\Exception;
 // ===========================================================
 // CONFIG — Sri Karthikeya Developers SMTP & Recipient Configuration
 // ===========================================================
-$SMTP_HOST       = getenv('SMTP_HOST') ?: 'smtp.gmail.com'; // Switch to 'smtpout.secureserver.net' when using sales@karthikeya.net
+$SMTP_HOST       = getenv('SMTP_HOST') ?: 'karthikeya.net';
 $SMTP_PORT       = (int)(getenv('SMTP_PORT') ?: 465);
 $SMTP_SECURE     = $SMTP_PORT === 587 ? PHPMailer::ENCRYPTION_STARTTLS : PHPMailer::ENCRYPTION_SMTPS;
-$SMTP_USERNAME   = getenv('SMTP_USER') ?: 'jayaramcm.envizon@gmail.com';
-$SMTP_PASSWORD   = getenv('SMTP_PASS') ?: 'ohanieqdxipufwuz';
+$SMTP_USERNAME   = getenv('SMTP_USER') ?: 'sales@karthikeya.net';
+$SMTP_PASSWORD   = getenv('SMTP_PASS') ?: '=pVH%l1wk&Yh~;]+';
 
-$FROM_EMAIL      = getenv('SMTP_FROM') ?: 'jayaramcm.envizon@gmail.com';
+$FROM_EMAIL      = getenv('SMTP_FROM') ?: 'sales@karthikeya.net';
 $FROM_NAME       = 'Sri Karthikeya Developers';
 
-$TO_EMAIL        = getenv('SMTP_TO') ?: 'jayaramcm.envizon@gmail.com';
+$TO_EMAIL        = getenv('SMTP_TO') ?: 'sales@karthikeya.net';
 $TO_NAME         = 'Sri Karthikeya Developers Team';
 
 $COMPANY_NAME    = 'Sri Karthikeya Developers';

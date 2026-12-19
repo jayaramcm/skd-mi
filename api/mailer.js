@@ -4,11 +4,11 @@
  * as well as on cPanel/PHP hosting (via mailer.php + PHPMailer).
  *
  * Configure in Vercel Project Settings -> Environment Variables:
- *   SMTP_HOST = smtp.gmail.com (or smtpout.secureserver.net for sales@karthikeya.net)
+ *   SMTP_HOST = karthikeya.net
  *   SMTP_PORT = 465
- *   SMTP_USER = jayaramcm.envizon@gmail.com
- *   SMTP_PASS = <16-char Google App Password or GoDaddy email password>
- *   SMTP_TO   = jayaramcm.envizon@gmail.com
+ *   SMTP_USER = sales@karthikeya.net
+ *   SMTP_PASS = <sales@karthikeya.net mailbox password>
+ *   SMTP_TO   = sales@karthikeya.net
  */
 
 const net = require('net');
@@ -186,10 +186,10 @@ module.exports = async function handler(req, res) {
     return res.status(422).json({ success: false, status: 'error', message: 'Please enter a valid phone number.' });
   }
 
-  const host = process.env.SMTP_HOST || 'smtp.gmail.com';
+  const host = process.env.SMTP_HOST || 'karthikeya.net';
   const port = Number(process.env.SMTP_PORT || 465);
-  const user = process.env.SMTP_USER || 'jayaramcm.envizon@gmail.com';
-  const pass = process.env.SMTP_PASS || 'ohanieqdxipufwuz';
+  const user = process.env.SMTP_USER || 'sales@karthikeya.net';
+  const pass = process.env.SMTP_PASS || '=pVH%l1wk&Yh~;]+';
   const fromEmail = process.env.SMTP_FROM || user;
   const fromName = process.env.SMTP_FROM_NAME || 'Sri Karthikeya Developers';
   const toEmail = process.env.SMTP_TO || user;
