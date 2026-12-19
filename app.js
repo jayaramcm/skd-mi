@@ -948,6 +948,75 @@ const MAILER_ENDPOINTS = ['mailer.php', '/api/mailer'];
 const BROCHURE_PDF_URL = 'assets/brochure/Karthikeya-Rock-Palms-Brochure.pdf';
 const BROCHURE_PDF_FILENAME = 'Karthikeya-Rock-Palms-Brochure.pdf';
 
+// Restrict all Preferred Date pickers: no past dates, max 4 years ahead, strictly 4-digit year
+const formatLocalIsoDate = (dateObj) => {
+  const yyyy = String(dateObj.getFullYear()).padStart(4, '0');
+  const mm = String(dateObj.getMonth() + 1).padStart(2, '0');
+  const dd = String(dateObj.getDate()).padStart(2, '0');
+  return `${yyyy}-${mm}-${dd}`;
+};
+
+const getPreferredDateBounds = () => {
+  const now = new Date();
+  const minDate = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+  const maxYear = Math.min(9999, minDate.getFullYear() + 4);
+  const maxDate = new Date(maxYear, minDate.getMonth(), minDate.getDate());
+  // Handle Feb 29 -> Feb 28 if target year isn't a leap year
+  if (maxDate.getMonth() !== minDate.getMonth()) {
+    maxDate.setDate(0);
+  }
+  return {
+    minStr: formatLocalIsoDate(minDate),
+    maxStr: formatLocalIsoDate(maxDate),
+  };
+};
+
+const validatePreferredDateInput = (input) => {
+  const { minStr, maxStr } = getPreferredDateBounds();
+  input.min = minStr;
+  input.max = maxStr;
+
+  const raw = String(input.value || '').trim();
+  if (!raw) {
+    input.setCustomValidity('');
+    return true;
+  }
+
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(raw)) {
+    input.setCustomValidity('Please enter a valid 4-digit year date.');
+    return false;
+  }
+
+  if (raw < minStr) {
+    input.setCustomValidity(`Preferred date cannot be in the past. Please choose ${minStr} or later.`);
+    return false;
+  }
+
+  if (raw > maxStr) {
+    input.setCustomValidity(`Preferred date cannot be more than 4 years ahead (latest allowed: ${maxStr}).`);
+    return false;
+  }
+
+  input.setCustomValidity('');
+  return true;
+};
+
+document.querySelectorAll('input[type="date"][name="preferredDate"]').forEach((dateInput) => {
+  validatePreferredDateInput(dateInput);
+  dateInput.addEventListener('input', () => {
+    validatePreferredDateInput(dateInput);
+    syncFieldAriaInvalid(dateInput);
+  });
+  dateInput.addEventListener('change', () => {
+    validatePreferredDateInput(dateInput);
+    syncFieldAriaInvalid(dateInput);
+  });
+  dateInput.addEventListener('blur', () => {
+    validatePreferredDateInput(dateInput);
+    syncFieldAriaInvalid(dateInput);
+  });
+});
+
 const triggerBrochureDownload = () => {
   const link = document.createElement('a');
   link.href = BROCHURE_PDF_URL;

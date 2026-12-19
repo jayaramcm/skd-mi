@@ -226,6 +226,20 @@ const server = http.createServer((req, res) => {
         });
       }
 
+      if (preferredDate) {
+        const todayIst = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Kolkata' }).format(new Date());
+        const [y, m, d] = todayIst.split('-').map(Number);
+        const maxObj = new Date(Date.UTC(y + 4, m - 1, d));
+        if (maxObj.getUTCMonth() !== m - 1) maxObj.setUTCDate(0);
+        const maxIst = maxObj.toISOString().slice(0, 10);
+        if (!/^\d{4}-\d{2}-\d{2}$/.test(preferredDate) || preferredDate < todayIst || preferredDate > maxIst) {
+          return sendJson(res, 422, {
+            success: false,
+            message: `Please select a valid 4-digit year date between ${todayIst} and ${maxIst}.`,
+          });
+        }
+      }
+
       const typeLabel =
         formType === 'CONTACT_US'
           ? 'Contact Us Enquiry'

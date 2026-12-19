@@ -185,6 +185,20 @@ module.exports = async function handler(req, res) {
   if (!/^[0-9+\-\s()]{7,20}$/.test(phone)) {
     return res.status(422).json({ success: false, status: 'error', message: 'Please enter a valid phone number.' });
   }
+  if (preferredDate) {
+    const todayIst = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Kolkata' }).format(new Date());
+    const [y, m, d] = todayIst.split('-').map(Number);
+    const maxObj = new Date(Date.UTC(y + 4, m - 1, d));
+    if (maxObj.getUTCMonth() !== m - 1) maxObj.setUTCDate(0);
+    const maxIst = maxObj.toISOString().slice(0, 10);
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(preferredDate) || preferredDate < todayIst || preferredDate > maxIst) {
+      return res.status(422).json({
+        success: false,
+        status: 'error',
+        message: `Please select a valid 4-digit year date between ${todayIst} and ${maxIst}.`,
+      });
+    }
+  }
 
   const host = process.env.SMTP_HOST || 'karthikeya.net';
   const port = Number(process.env.SMTP_PORT || 465);

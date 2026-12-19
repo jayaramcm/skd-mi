@@ -118,6 +118,15 @@ if ($emailRaw === '' || !filter_var($emailRaw, FILTER_VALIDATE_EMAIL)) {
     $email = clean($emailRaw);
 }
 
+if ($preferredDate !== '') {
+    date_default_timezone_set('Asia/Kolkata');
+    $todayIst = date('Y-m-d');
+    $maxIst = date('Y-m-d', strtotime('+4 years'));
+    if (!preg_match('/^\d{4}-\d{2}-\d{2}$/', $preferredDate) || $preferredDate < $todayIst || $preferredDate > $maxIst) {
+        $errors['preferredDate'] = "Please choose a valid 4-digit year date between {$todayIst} and {$maxIst}.";
+    }
+}
+
 if (!empty($errors)) {
     http_response_code(422);
     echo json_encode([
