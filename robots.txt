@@ -1,0 +1,20 @@
+User-agent: *
+Allow: /
+
+# Block admin, CMS studio, API, backend, and internal directories
+Disallow: /admin.html
+Disallow: /admin/
+Disallow: /api/
+Disallow: /cgi-bin/
+Disallow: /data/
+Disallow: /PHPMailer/
+Disallow: /scripts/
+
+# Block backend handlers, config, and log files
+Disallow: /cms_api.php
+Disallow: /mailer.php
+Disallow: /smtp.config.json
+Disallow: /error_log
+
+# Sitemap
+Sitemap: https://www.karthikeya.net/sitemap.xml

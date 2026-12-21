@@ -7,7 +7,7 @@ const querystring = require('querystring');
 const cms = require('./cms_generator');
 
 const PORT = Number(process.env.PORT) || 8080;
-const ROOT = __dirname;
+const ROOT = path.resolve(__dirname, '..');
 const DATA_FILE = path.join(ROOT, 'data', 'blogs.json');
 const ENQUIRIES_FILE = path.join(ROOT, 'data', 'enquiries.json');
 const SMTP_CONFIG_FILE = path.join(ROOT, 'smtp.config.json');
@@ -143,6 +143,7 @@ const MIME_TYPES = {
   '.woff': 'font/woff',
   '.woff2': 'font/woff2',
   '.xml': 'application/xml; charset=utf-8',
+  '.txt': 'text/plain; charset=utf-8',
   '.pdf': 'application/pdf',
 };
 
@@ -419,7 +420,11 @@ const server = http.createServer((req, res) => {
     const query = querystring.parse((req.url || '').split('?')[1] || '');
 
     if (req.method === 'GET' && (!query.action || query.action === 'list')) {
-      return sendJson(res, 200, { success: true, blogs: loadBlogs() });
+      const token = String(req.headers['x-cms-token'] || query.token || '');
+      const authed = token === cms.getExpectedToken();
+      const blogs = loadBlogs();
+      const visible = authed ? blogs : blogs.filter((b) => (b.status || 'published') === 'published');
+      return sendJson(res, 200, { success: true, blogs: visible });
     }
 
     let body = '';
@@ -438,7 +443,11 @@ const server = http.createServer((req, res) => {
       const action = String(query.action || payload.action || 'list');
 
       if (action === 'list') {
-        return sendJson(res, 200, { success: true, blogs: loadBlogs() });
+        const listToken = String(req.headers['x-cms-token'] || payload.token || query.token || '');
+        const authed = listToken === cms.getExpectedToken();
+        const blogs = loadBlogs();
+        const visible = authed ? blogs : blogs.filter((b) => (b.status || 'published') === 'published');
+        return sendJson(res, 200, { success: true, blogs: visible });
       }
 
       if (action === 'login') {
@@ -490,8 +499,8 @@ const server = http.createServer((req, res) => {
         if (!String(input.title || '').trim()) {
           return sendJson(res, 422, { success: false, message: 'Article title is required.' });
         }
-        const sanitized = cms.sanitizeBlogRecord(input);
         const blogs = loadBlogs();
+        const sanitized = cms.sanitizeBlogRecord(input, blogs);
         const idx = blogs.findIndex((b) => b.id === sanitized.id);
         if (idx >= 0) blogs[idx] = sanitized;
         else blogs.unshift(sanitized);

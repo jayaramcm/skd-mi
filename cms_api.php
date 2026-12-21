@@ -23,6 +23,11 @@ define('CMS_ADMIN_PASS', 'skd@2026');
 define('CMS_TOKEN_SECRET', 'skd_blog_studio_2026_token_secret_9526456789');
 define('SITE_URL', 'https://www.karthikeya.net');
 define('DATA_FILE', __DIR__ . '/data/blogs.json');
+define('RESERVED_SLUGS', [
+    'index', 'about', 'ongoing-projects', 'completed-projects', 'blogs',
+    'contact-us', 'privacy-policy', 'terms-and-conditions', 'admin',
+    'api', 'data', 'assets', 'scripts', 'sitemap', 'robots', 'mailer', 'cms_api'
+]);
 
 function getExpectedToken(): string {
     return hash('sha256', CMS_ADMIN_EMAIL . ':' . CMS_ADMIN_PASS . ':' . CMS_TOKEN_SECRET);
@@ -74,7 +79,8 @@ function saveBlogsData(array $blogs): void {
     });
     file_put_contents(
         DATA_FILE,
-        json_encode(array_values($blogs), JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE)
+        json_encode(array_values($blogs), JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE),
+        LOCK_EX
     );
 }
 
@@ -142,7 +148,7 @@ function rebuildBlogsHtml(array $blogs): void {
         . "\n" . implode("\n\n", $cards) . "\n            "
         . substr($html, $endIdx);
 
-    file_put_contents($path, $updated);
+    file_put_contents($path, $updated, LOCK_EX);
 }
 
 function rebuildSitemapXml(array $blogs): void {
@@ -178,7 +184,7 @@ function rebuildSitemapXml(array $blogs): void {
             . "  </url>\n";
     }
     $xml .= "</urlset>\n";
-    file_put_contents(__DIR__ . '/sitemap.xml', $xml);
+    file_put_contents(__DIR__ . '/sitemap.xml', $xml, LOCK_EX);
 }
 
 $rawBody = file_get_contents('php://input');
@@ -188,7 +194,13 @@ if (!is_array($payload)) $payload = [];
 $action = (string)($_GET['action'] ?? ($payload['action'] ?? 'list'));
 
 if ($action === 'list') {
-    echo json_encode(['success' => true, 'blogs' => loadBlogs()]);
+    $blogs = loadBlogs();
+    if (!isAuthenticated($payload)) {
+        $blogs = array_values(array_filter($blogs, function ($b) {
+            return ($b['status'] ?? 'published') === 'published';
+        }));
+    }
+    echo json_encode(['success' => true, 'blogs' => $blogs]);
     exit;
 }
 
@@ -258,7 +270,7 @@ if ($action === 'upload_image') {
     $fileName = $base . '-' . substr((string)time(), -5) . '.' . $ext;
     $dir = __DIR__ . '/assets/images/blogs';
     if (!is_dir($dir)) mkdir($dir, 0755, true);
-    file_put_contents($dir . '/' . $fileName, $binary);
+    file_put_contents($dir . '/' . $fileName, $binary, LOCK_EX);
     echo json_encode(['success' => true, 'path' => 'assets/images/blogs/' . $fileName]);
     exit;
 }
@@ -272,25 +284,52 @@ if ($action === 'save') {
     }
 
     $title = trim((string)$blogInput['title']);
+    $id = trim((string)($blogInput['id'] ?: ('blog-' . time())));
     $slug = slugify((string)($blogInput['slug'] ?: $title));
+    if (in_array($slug, RESERVED_SLUGS, true)) {
+        $slug .= '-article';
+    }
+
+    $blogs = loadBlogs();
+    foreach ($blogs as $existingItem) {
+        if (($existingItem['slug'] ?? '') === $slug && ($existingItem['id'] ?? '') !== $id) {
+            $slug .= '-' . substr((string)time(), -4);
+            break;
+        }
+    }
+
     $publishDate = trim((string)($blogInput['publishDate'] ?: date('Y-m-d')));
-    $blogInput['id'] = trim((string)($blogInput['id'] ?: ('blog-' . time())));
+    $blogInput['id'] = $id;
     $blogInput['slug'] = $slug;
     $blogInput['title'] = $title;
+    $blogInput['subtitle'] = trim((string)($blogInput['subtitle'] ?? ''));
+    $blogInput['category'] = trim((string)($blogInput['category'] ?: 'Real Estate Insights'));
     $blogInput['publishDate'] = $publishDate;
     $blogInput['displayDate'] = trim((string)($blogInput['displayDate'] ?: formatDisplayDate($publishDate)));
+    $blogInput['readTime'] = trim((string)($blogInput['readTime'] ?: '5 min Read'));
+    $blogInput['authorName'] = trim((string)($blogInput['authorName'] ?: 'Sri Karthikeya Developers'));
+    $blogInput['coverImage'] = trim((string)($blogInput['coverImage'] ?: 'assets/images/twilight-villas.jpg'));
+    $blogInput['coverImageAlt'] = trim((string)($blogInput['coverImageAlt'] ?: $title));
+    $blogInput['coverImageCaption'] = trim((string)($blogInput['coverImageCaption'] ?? ''));
     $blogInput['introHtml'] = sanitizeHtml((string)($blogInput['introHtml'] ?? ''));
+    $blogInput['conclusionHeading'] = trim((string)($blogInput['conclusionHeading'] ?: 'Conclusion'));
     $blogInput['conclusionHtml'] = sanitizeHtml((string)($blogInput['conclusionHtml'] ?? ''));
     if (is_array($blogInput['sections'] ?? null)) {
         foreach ($blogInput['sections'] as &$sec) {
             $sec['bodyHtml'] = sanitizeHtml((string)($sec['bodyHtml'] ?? ''));
         }
         unset($sec);
+    } else {
+        $blogInput['sections'] = [];
     }
+    if (!is_array($blogInput['faqs'] ?? null)) $blogInput['faqs'] = [];
+    if (!is_array($blogInput['keywords'] ?? null)) $blogInput['keywords'] = [];
+    if (!is_array($blogInput['references'] ?? null)) $blogInput['references'] = [];
+    $blogInput['metaTitle'] = trim((string)($blogInput['metaTitle'] ?: ($title . ' | Sri Karthikeya Developers')));
+    $blogInput['metaDescription'] = trim((string)($blogInput['metaDescription'] ?: $blogInput['subtitle']));
     $blogInput['status'] = ($blogInput['status'] ?? 'published') === 'draft' ? 'draft' : 'published';
     $blogInput['updatedAt'] = gmdate('c');
 
-    $blogs = loadBlogs();
     $found = false;
     foreach ($blogs as &$existing) {
         if (($existing['id'] ?? '') === $blogInput['id']) {

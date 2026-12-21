@@ -7,6 +7,11 @@ const CMS_ADMIN_PASS = 'skd@2026';
 const CMS_TOKEN_SECRET = 'skd_blog_studio_2026_token_secret_9526456789';
 
 const SITE_URL = 'https://www.karthikeya.net';
+const RESERVED_SLUGS = new Set([
+  'index', 'about', 'ongoing-projects', 'completed-projects', 'blogs',
+  'contact-us', 'privacy-policy', 'terms-and-conditions', 'admin',
+  'api', 'data', 'assets', 'scripts', 'sitemap', 'robots', 'mailer', 'cms_api',
+]);
 
 function getExpectedToken() {
   return crypto
@@ -59,9 +64,16 @@ function sanitizeHtml(html = '') {
     .replace(/(href|src)\s*=\s*(["'])\s*(?:javascript|vbscript|data:text\/html):[^"']*\2/gi, '$1="#"');
 }
 
-function sanitizeBlogRecord(blogInput = {}) {
+function sanitizeBlogRecord(blogInput = {}, existingBlogs = []) {
   const title = String(blogInput.title || '').trim();
-  const slug = slugify(blogInput.slug || title);
+  const id = String(blogInput.id || `blog-${Date.now()}`).trim();
+  let slug = slugify(blogInput.slug || title);
+  if (RESERVED_SLUGS.has(slug)) {
+    slug = `${slug}-article`;
+  }
+  if (Array.isArray(existingBlogs) && existingBlogs.some((b) => b.slug === slug && b.id !== id)) {
+    slug = `${slug}-${String(Date.now()).slice(-4)}`;
+  }
   const publishDate = String(blogInput.publishDate || new Date().toISOString().slice(0, 10)).trim();
   const displayDate = String(blogInput.displayDate || formatDisplayDate(publishDate)).trim();
   const subtitle = String(blogInput.subtitle || '').trim();
@@ -124,7 +136,7 @@ function sanitizeBlogRecord(blogInput = {}) {
   const status = blogInput.status === 'draft' ? 'draft' : 'published';
 
   return {
-    id: String(blogInput.id || `blog-${Date.now()}`).trim(),
+    id,
     slug,
     title,
     subtitle,

@@ -2136,7 +2136,7 @@ const SKD_BLOGS_DATA = [
     id: 7,
     slug: 'best-real-estate-developers-in-hyderabad',
     name: 'How to Choose the Best Real Estate Developers in Hyderabad for Your Dream Home',
-    date: '09 March, 2026',
+    date: '30 November, 2026',
     timeReq: '6 min Read',
     coverImage: 'assets/images/villa-elevation-2.jpg',
     seo: {
@@ -2364,7 +2364,7 @@ const SKD_BLOGS_DATA = [
     id: 8,
     slug: 'premium-residential-property-developers-hyderabad',
     name: 'How to Choose the Best Premium Residential Property Developers in Hyderabad',
-    date: '16 March, 2026',
+    date: '07 December, 2026',
     timeReq: '6 min Read',
     coverImage: 'assets/images/twilight-villas.jpg',
     seo: {
