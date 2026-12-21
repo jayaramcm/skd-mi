@@ -17,7 +17,7 @@
   <meta property="og:title" content="Sri Karthikeya Developers | Luxury Villas in Hyderabad">
   <meta property="og:description" content="Explore premium luxury villas in Hyderabad by Sri Karthikeya Developers. Discover Rock Palms – Abound Serenity at Dundigal with modern amenities.">
   <meta property="og:url" content="https://www.karthikeya.net/">
-  <meta property="og:image" content="https://www.karthikeya.net/_next/static/media/club-house.7b82ec10.png">
+  <meta property="og:image" content="https://www.karthikeya.net/assets/images/club-house.jpg">
   <meta property="og:site_name" content="Sri Karthikeya Developers">
   <meta property="og:locale" content="en_IN">
 
@@ -25,7 +25,7 @@
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="Sri Karthikeya Developers | Luxury Villas in Hyderabad">
   <meta name="twitter:description" content="Discover premium luxury villas at Rock Palms – Abound Serenity, Dundigal, Hyderabad.">
-  <meta name="twitter:image" content="https://www.karthikeya.net/_next/static/media/club-house.7b82ec10.png">
+  <meta name="twitter:image" content="https://www.karthikeya.net/assets/images/club-house.jpg">
 
   <!-- Resource Hints: Preconnect to Asset & Font Origins (Static <img> with fetchpriority="high" handles LCP discovery) -->
   <link rel="preconnect" href="https://www.karthikeya.net" crossorigin>
@@ -96,7 +96,7 @@
         "@id": "https://www.karthikeya.net/our-projects/ongoing#rock-palms",
         "name": "Rock Palms – Abound Serenity",
         "url": "https://www.karthikeya.net/our-projects/ongoing",
-        "image": "https://www.karthikeya.net/_next/static/media/club-house.7b82ec10.png",
+        "image": "https://www.karthikeya.net/assets/images/club-house.jpg",
         "description": "Rock Palms – Abound Serenity is a premium luxury villa project located in Dundigal, Hyderabad, spread across 5 acres with 75 luxury villas, 4 landscaped parks, and 20+ modern amenities.",
         "address": {
           "@type": "PostalAddress",
@@ -672,18 +672,17 @@
       <!-- Sticky 100dvh Viewport Stage -->
       <div class="projects-bg-sticky" id="projects-bg-sticky">
         <div class="projects-media-frame" id="drone-stage">
-          <!-- Layer 0: Drone Aerial Tour Video -->
+          <!-- Layer 0: Drone Aerial Tour Stage (Uses crisp local aerial poster until MP4 is uploaded) -->
           <video
             id="drone-video"
             class="drone-video"
             width="1920"
             height="1080"
-            src="https://www.karthikeya.net/videos/place/drone-shot-1.mp4"
             poster="assets/images/drone-poster.jpg"
             loop
             muted
             playsinline
-            preload="metadata"
+            preload="none"
           ></video>
 
           <!-- Layers 1–7: 7 Project Images Crossfading Over Video as Right Cards Scroll -->
@@ -764,12 +763,12 @@
           <div class="drone-info-card" id="drone-info-card">
             <h3 class="drone-card__title" id="drone-heading">Experience Serenity from Above</h3>
             <p class="drone-card__text">
-              Take a breath taking aerial tour of Rock Palms Abound Serenity and witness how nature and modern living blend seamlessly.
+              Take a breathtaking aerial tour of Rock Palms Abound Serenity and witness how nature and modern living blend seamlessly.
             </p>
           </div>
 
-          <!-- Video Phase UI: Center Frosted Glass Play Button -->
-          <div class="drone-center-trigger" id="drone-center-trigger">
+          <!-- Video Phase UI: Center Frosted Glass Play Button (Hidden until MP4 video src is attached) -->
+          <div class="drone-center-trigger" id="drone-center-trigger" hidden>
             <button
               type="button"
               class="drone-play-btn"
@@ -782,8 +781,8 @@
             </button>
           </div>
 
-          <!-- Video Phase UI: Bottom-Right Frosted Glass Video Controls (Rewind 10s, Play/Pause, Forward 10s) -->
-          <div class="drone-controls" id="drone-controls" role="group" aria-label="Aerial tour video controls">
+          <!-- Video Phase UI: Bottom-Right Frosted Glass Video Controls (Hidden until MP4 video src is attached) -->
+          <div class="drone-controls" id="drone-controls" role="group" aria-label="Aerial tour video controls" hidden>
             <button
               type="button"
               class="drone-ctrl-btn drone-ctrl-btn--seek"
@@ -1278,44 +1277,32 @@
           >
             <div class="carousel-track-wrapper">
               <div class="carousel-track" id="testimonial-track" tabindex="0" role="group" aria-label="Testimonial slides">
-                <!-- Slide 1: Balakrishna K (with homeowner photo) -->
+                <!-- Slide 1: Balakrishna K -->
                 <div
-                  class="testimonial-slide testimonial-slide--featured is-snapped"
+                  class="testimonial-slide is-snapped"
                   role="group"
                   aria-roledescription="slide"
                   aria-label="1 of 5"
                   data-marker-name="Go to testimonial 1: Balakrishna K"
                 >
-                  <article class="testimonial-card testimonial-card--featured">
-                    <div style="display: flex; flex-direction: column; gap: 1.25rem;">
-                      <div class="testimonial-card__header">
-                        <div class="testimonial-author">
-                          <span class="author-avatar" aria-hidden="true">BK</span>
-                          <div>
-                            <h3 class="author-name">Balakrishna K</h3>
-                            <p class="author-role">IT Product Owner</p>
-                          </div>
+                  <article class="testimonial-card">
+                    <div class="testimonial-card__header">
+                      <div class="testimonial-author">
+                        <span class="author-avatar" aria-hidden="true">BK</span>
+                        <div>
+                          <h3 class="author-name">Balakrishna K</h3>
+                          <p class="author-role">IT Product Owner</p>
                         </div>
-                        <svg class="quote-mark-red" viewBox="0 0 48 40" fill="currentColor" aria-hidden="true">
-                          <path d="M13.6 38.4C9.4 38.4 6.1 37 3.7 34.1 1.2 31.2 0 27.2 0 22.1 0 15.8 1.9 10.5 5.8 6.1 9.7 1.7 14.9 0 21.4 0L22.8 4.2C18.5 5.2 15.1 7.1 12.6 10 10.1 12.9 8.7 16.2 8.5 20.1 9.8 19.2 11.5 18.7 13.6 18.7 16.5 18.7 18.9 19.7 20.8 21.6 22.7 23.5 23.6 26 23.6 29.1 23.6 32.1 22.6 34.5 20.7 36.1 18.8 37.6 16.4 38.4 13.6 38.4ZM38 38.4C33.8 38.4 30.5 37 28.1 34.1 25.6 31.2 24.4 27.2 24.4 22.1 24.4 15.8 26.3 10.5 30.2 6.1 34.1 1.7 39.3 0 45.8 0L47.2 4.2C42.9 5.2 39.5 7.1 37 10 34.5 12.9 33.1 16.2 32.9 20.1 34.2 19.2 35.9 18.7 38 18.7 40.9 18.7 43.3 19.7 45.2 21.6 47.1 23.5 48 26 48 29.1 48 32.1 47 34.5 45.1 36.1 43.2 37.6 40.8 38.4 38 38.4Z"/>
-                        </svg>
                       </div>
-                      <blockquote class="testimonial-quote">
-                        <p>
-                          I recently purchased a villa at Karthikeya Rock Palms, Dundigal, and had a seamless experience. The team was professional, responsive, and guided me through every step with clarity. Special thanks to Sri Murali garu for his patience and dedication. Highly recommend Sri Karthikeya Developers!
-                        </p>
-                      </blockquote>
+                      <svg class="quote-mark-red" viewBox="0 0 48 40" fill="currentColor" aria-hidden="true">
+                        <path d="M13.6 38.4C9.4 38.4 6.1 37 3.7 34.1 1.2 31.2 0 27.2 0 22.1 0 15.8 1.9 10.5 5.8 6.1 9.7 1.7 14.9 0 21.4 0L22.8 4.2C18.5 5.2 15.1 7.1 12.6 10 10.1 12.9 8.7 16.2 8.5 20.1 9.8 19.2 11.5 18.7 13.6 18.7 16.5 18.7 18.9 19.7 20.8 21.6 22.7 23.5 23.6 26 23.6 29.1 23.6 32.1 22.6 34.5 20.7 36.1 18.8 37.6 16.4 38.4 13.6 38.4ZM38 38.4C33.8 38.4 30.5 37 28.1 34.1 25.6 31.2 24.4 27.2 24.4 22.1 24.4 15.8 26.3 10.5 30.2 6.1 34.1 1.7 39.3 0 45.8 0L47.2 4.2C42.9 5.2 39.5 7.1 37 10 34.5 12.9 33.1 16.2 32.9 20.1 34.2 19.2 35.9 18.7 38 18.7 40.9 18.7 43.3 19.7 45.2 21.6 47.1 23.5 48 26 48 29.1 48 32.1 47 34.5 45.1 36.1 43.2 37.6 40.8 38.4 38 38.4Z"/>
+                      </svg>
                     </div>
-                    <div class="testimonial-photo">
-                      <img
-                        src="https://www.karthikeya.net/_next/static/media/balakrishna.ccad9239.png"
-                        alt="Balakrishna K and family at their Rock Palms villa in Dundigal, Hyderabad"
-                        width="1348"
-                        height="956"
-                        loading="lazy"
-                        decoding="async"
-                      >
-                    </div>
+                    <blockquote class="testimonial-quote">
+                      <p>
+                        I recently purchased a villa at Karthikeya Rock Palms, Dundigal, and had a seamless experience. The team was professional, responsive, and guided me through every step with clarity. Special thanks to Sri Murali garu for his patience and dedication. Highly recommend Sri Karthikeya Developers!
+                      </p>
+                    </blockquote>
                   </article>
                 </div>
 

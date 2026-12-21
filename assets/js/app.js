@@ -452,6 +452,7 @@ if (droneStage && droneVideo && dronePlayBtn) {
   };
 
   const toggleDronePlayback = () => {
+    if (!droneVideo.getAttribute('src')) return;
     if (droneVideo.paused) {
       droneStage.classList.add('has-started');
       droneVideo.play().catch(() => {});
@@ -1600,7 +1601,7 @@ const SKD_BLOGS_DATA = [
     name: "The Infrastructure Blueprint: How Dundigal's Connectivity (ORR, RRR) is Forging Hyderabad's Next Great Investment Hub",
     date: '02 October, 2025',
     timeReq: '5 min Read',
-    coverImage: 'https://www.karthikeya.net/_next/static/media/blog-1.18310ce9.png',
+    coverImage: 'assets/images/clubhouse-aerial.jpg',
     article: {
       introduction: [
         'In the world of real estate, the age-old mantra is "location, location, location." But in Hyderabad, a city expanding at an unprecedented rate, that mantra has evolved. Today, the winning formula is "connectivity, connectivity, connectivity." No other region in the city embodies this new truth more powerfully than Dundigal.',
@@ -1685,7 +1686,7 @@ const SKD_BLOGS_DATA = [
     name: "Beyond Residential: Dundigal's Rise as an Economic Anchor (Aerospace, Logistics, and IT's New Frontier)",
     date: '04 October, 2025',
     timeReq: '5 min Read',
-    coverImage: 'https://www.karthikeya.net/_next/static/media/blog-2.68341841.png',
+    coverImage: 'assets/images/best-location.jpg',
     article: {
       introduction: [
         'When investors evaluate a real estate market, they often look at the "pull factors"—the fundamental economic drivers that create jobs and pull a population to an area. For decades, Hyderabad\'s story had one pull factor: IT. This concentrated all growth in the western corridor, from HITEC City to Gachibowli.',
@@ -1779,7 +1780,7 @@ const SKD_BLOGS_DATA = [
     name: "The ROI Deep Dive: A Data-Driven Analysis of Dundigal vs. Hyderabad's Saturated Corridors",
     date: '06 October, 2025',
     timeReq: '5 min Read',
-    coverImage: 'https://www.karthikeya.net/_next/static/media/blog-3.22dfca0f.png',
+    coverImage: 'assets/images/about-pillar-value.jpg',
     article: {
       introduction: [
         'In real estate investment, the ultimate goal is a strong Return on Investment (ROI). This return is a simple equation: high capital appreciation + stable rental income, all relative to a low acquisition cost.',
@@ -1884,7 +1885,7 @@ const SKD_BLOGS_DATA = [
     name: 'The New "Work-Life" Paradigm: Why Families and Professionals are Choosing Dundigal\'s Serenity Over City Congestion',
     date: '08 October, 2025',
     timeReq: '5 min Read',
-    coverImage: 'https://www.karthikeya.net/_next/static/media/blog-4.b7310e14.png',
+    coverImage: 'assets/images/nature-into-home.jpg',
     article: {
       introduction: [
         'For the past decade, the Hyderabad dream was a 2BHK apartment in a high-rise, as close as possible to the IT corridor. The dream was about minimizing the commute. But this came at a cost: traffic, pollution, noise, and a life lived in "concrete boxes" with no room to breathe. The post-pandemic world has fundamentally changed this dream. The new "Hyderabad Dream" is no longer just about the commute; it\'s about quality of life. It\'s about space, clean air, a private garden, and a safe community for children to grow. And as professionals and families begin this search for a "no-compromise" lifestyle, one region is emerging as the clear answer: Dundigal.',
@@ -1962,7 +1963,7 @@ const SKD_BLOGS_DATA = [
     name: "Future-Proofing Your Portfolio: Dundigal's Strategic Role in the HMDA 2041 Master Plan",
     date: '10 October, 2025',
     timeReq: '5 min Read',
-    coverImage: 'https://www.karthikeya.net/_next/static/media/blog-5.9b83aa26.png',
+    coverImage: 'assets/images/about-pillar-infrastructure.jpg',
     article: {
       introduction: [
         'A smart real estate investment isn\'t just a bet on current trends; it\'s an alignment with a long-term, official vision. The biggest investment wins don\'t come from chasing hype—they come from understanding a city\'s master plan and buying into a future that is already being built. In Hyderabad, that blueprint is the HMDA Master Plan, a comprehensive document that outlines the city\'s zoning, infrastructure, and growth trajectory until 2041. A close look at this master plan reveals that Dundigal\'s rise is not an accident. It is a deliberate and strategic component of the government\'s plan to de-congest Hyderabad and create new, self-sustaining economic hubs. For an investor, this means your investment is "future-proofed"—it is backed by government policy, aligned with planned infrastructure, and designed for sustainable, long-term growth.',
@@ -2050,7 +2051,7 @@ const SKD_BLOGS_DATA = [
     name: "The Investor's Playbook for Dundigal: Plots vs. Villas and the Critical Due Diligence (The AFA NOC Explained)",
     date: '12 October, 2025',
     timeReq: '5 min Read',
-    coverImage: 'https://www.karthikeya.net/_next/static/media/blog-6.0b000f8c.png',
+    coverImage: 'assets/images/aerial-masterplan.jpg',
     article: {
       introduction: [
         "You've seen the data. You understand the infrastructure, the economic drivers, and the long-term master plan. You are convinced that Dundigal is Hyderabad's next great real estate frontier.",

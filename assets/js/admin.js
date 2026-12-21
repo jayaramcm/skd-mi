@@ -22,9 +22,9 @@ const DEFAULT_CATEGORY = 'Real Estate Insights';
 const FALLBACK_GALLERY = [
   { path: 'assets/images/twilight-villas.jpg', name: 'Twilight Villas Elevation', group: 'SKD Project Gallery' },
   { path: 'assets/images/villa-elevation-2.jpg', name: 'Villa Elevation Front', group: 'SKD Project Gallery' },
-  { path: 'assets/images/club-house.7b82ec10.png', name: 'Rock Palms Clubhouse', group: 'SKD Project Gallery' },
-  { path: 'assets/images/park-lounge.jpg', name: 'Landscaped Park Lounge', group: 'SKD Project Gallery' },
-  { path: 'assets/images/hero-villa-dusk.jpg', name: 'Hero Villa at Dusk', group: 'SKD Project Gallery' },
+  { path: 'assets/images/club-house.jpg', name: 'Rock Palms Clubhouse', group: 'SKD Project Gallery' },
+  { path: 'assets/images/pavilion-park.jpg', name: 'Landscaped Pavilion Park', group: 'SKD Project Gallery' },
+  { path: 'assets/images/cta-dream-exterior.jpg', name: 'Completed Villa Community', group: 'SKD Project Gallery' },
 ];
 
 const CARET_RIGHT_SVG = '<svg class="caret-icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3.5L10.5 8L6 12.5"></path></svg>';
