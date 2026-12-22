@@ -1,0 +1,42 @@
+{
+  "cleanUrls": true,
+  "redirects": [
+    {
+      "source": "/our-projects/ongoing",
+      "destination": "/ongoing-projects.html",
+      "permanent": true
+    },
+    {
+      "source": "/our-projects/completed",
+      "destination": "/completed-projects.html",
+      "permanent": true
+    },
+    {
+      "source": "/faq",
+      "destination": "/index.html#home-faq-section",
+      "permanent": true
+    }
+  ],
+  "rewrites": [
+    {
+      "source": "/about",
+      "destination": "/about.html"
+    },
+    {
+      "source": "/blogs",
+      "destination": "/blogs.html"
+    },
+    {
+      "source": "/contact-us",
+      "destination": "/contact-us.html"
+    },
+    {
+      "source": "/privacy-policy",
+      "destination": "/privacy-policy.html"
+    },
+    {
+      "source": "/terms-and-conditions",
+      "destination": "/terms-and-conditions.html"
+    }
+  ]
+}

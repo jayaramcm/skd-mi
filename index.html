@@ -234,18 +234,18 @@
               </button>
               <ul class="dropdown-menu" id="projects-dropdown-menu" aria-label="Our Projects submenu">
                 <li>
-                  <a href="https://www.karthikeya.net/our-projects/ongoing" class="dropdown-link">Ongoing Projects</a>
+                  <a href="ongoing-projects.html" class="dropdown-link">Ongoing Projects</a>
                 </li>
                 <li>
-                  <a href="https://www.karthikeya.net/our-projects/completed" class="dropdown-link">Completed Projects</a>
+                  <a href="completed-projects.html" class="dropdown-link">Completed Projects</a>
                 </li>
               </ul>
             </li>
             <li>
-              <a href="https://www.karthikeya.net/blogs" class="nav-link">Blogs</a>
+              <a href="blogs.html" class="nav-link">Blogs</a>
             </li>
             <li>
-              <a href="https://www.karthikeya.net/contact-us" class="nav-link">Contact Us</a>
+              <a href="contact-us.html" class="nav-link">Contact Us</a>
             </li>
           </ul>
         </nav>
@@ -317,14 +317,14 @@
             <li><a href="index.html" class="mobile-nav-link">Home</a></li>
             <li><a href="about.html" class="mobile-nav-link">About</a></li>
             <li>
-              <a href="https://www.karthikeya.net/our-projects/ongoing" class="mobile-nav-link">Our Projects</a>
+              <a href="ongoing-projects.html" class="mobile-nav-link">Our Projects</a>
               <ul class="mobile-sub-list">
-                <li><a href="https://www.karthikeya.net/our-projects/ongoing" class="mobile-sub-link">Ongoing Projects</a></li>
-                <li><a href="https://www.karthikeya.net/our-projects/completed" class="mobile-sub-link">Completed Projects</a></li>
+                <li><a href="ongoing-projects.html" class="mobile-sub-link">Ongoing Projects</a></li>
+                <li><a href="completed-projects.html" class="mobile-sub-link">Completed Projects</a></li>
               </ul>
             </li>
-            <li><a href="https://www.karthikeya.net/blogs" class="mobile-nav-link">Blogs</a></li>
-            <li><a href="https://www.karthikeya.net/contact-us" class="mobile-nav-link">Contact Us</a></li>
+            <li><a href="blogs.html" class="mobile-nav-link">Blogs</a></li>
+            <li><a href="contact-us.html" class="mobile-nav-link">Contact Us</a></li>
           </ul>
         </nav>
       </div>
@@ -672,17 +672,18 @@
       <!-- Sticky 100dvh Viewport Stage -->
       <div class="projects-bg-sticky" id="projects-bg-sticky">
         <div class="projects-media-frame" id="drone-stage">
-          <!-- Layer 0: Drone Aerial Tour Stage (Uses crisp local aerial poster until MP4 is uploaded) -->
+          <!-- Layer 0: Drone Aerial Tour Video -->
           <video
             id="drone-video"
             class="drone-video"
             width="1920"
             height="1080"
+            src="assets/videos/drone-shot-1.mp4"
             poster="assets/images/drone-poster.jpg"
             loop
             muted
             playsinline
-            preload="none"
+            preload="metadata"
           ></video>
 
           <!-- Layers 1–7: 7 Project Images Crossfading Over Video as Right Cards Scroll -->
@@ -767,8 +768,8 @@
             </p>
           </div>
 
-          <!-- Video Phase UI: Center Frosted Glass Play Button (Hidden until MP4 video src is attached) -->
-          <div class="drone-center-trigger" id="drone-center-trigger" hidden>
+          <!-- Video Phase UI: Center Frosted Glass Play Button -->
+          <div class="drone-center-trigger" id="drone-center-trigger">
             <button
               type="button"
               class="drone-play-btn"
@@ -781,8 +782,8 @@
             </button>
           </div>
 
-          <!-- Video Phase UI: Bottom-Right Frosted Glass Video Controls (Hidden until MP4 video src is attached) -->
-          <div class="drone-controls" id="drone-controls" role="group" aria-label="Aerial tour video controls" hidden>
+          <!-- Video Phase UI: Bottom-Right Frosted Glass Video Controls (Rewind 10s, Play/Pause, Forward 10s) -->
+          <div class="drone-controls" id="drone-controls" role="group" aria-label="Aerial tour video controls">
             <button
               type="button"
               class="drone-ctrl-btn drone-ctrl-btn--seek"
@@ -1497,7 +1498,7 @@
         </div>
 
         <!-- Question-Based Content (FAQs) -->
-        <div class="home-faq-block reveal-on-scroll">
+        <div class="home-faq-block reveal-on-scroll" id="home-faq-section">
           <div class="ongoing-faq-copy home-faq-header">
             <p class="eyebrow">Frequently Asked Questions</p>
             <h2 class="section-title" id="home-faq-heading">Quick Answers About SKD &amp; Rock Palms</h2>
@@ -1597,7 +1598,7 @@
                   >
                     Book Site Visit
                   </button>
-                  <a href="https://www.karthikeya.net/our-projects/ongoing" class="btn btn--hero-brochure btn--pill">
+                  <a href="ongoing-projects.html" class="btn btn--hero-brochure btn--pill">
                     Explore Now
                   </a>
                 </div>
@@ -1744,10 +1745,10 @@
         <div>
           <h2 class="footer-heading">Project Locations</h2>
           <ul class="footer-list">
-            <li><a href="https://www.karthikeya.net/our-projects/completed">Mallampet</a></li>
-            <li><a href="https://www.karthikeya.net/our-projects/completed">Bachupally</a></li>
-            <li><a href="https://www.karthikeya.net/our-projects/completed">Pragathi Nagar</a></li>
-            <li><a href="https://www.karthikeya.net/our-projects/ongoing">Dundigal</a></li>
+            <li><a href="completed-projects.html">Mallampet</a></li>
+            <li><a href="completed-projects.html">Bachupally</a></li>
+            <li><a href="completed-projects.html">Pragathi Nagar</a></li>
+            <li><a href="ongoing-projects.html">Dundigal</a></li>
           </ul>
         </div>
 
@@ -1756,9 +1757,9 @@
           <h2 class="footer-heading">Quick Links</h2>
           <ul class="footer-list">
             <li><a href="about.html">About</a></li>
-            <li><a href="https://www.karthikeya.net/contact-us">Contact</a></li>
-            <li><a href="https://www.karthikeya.net/blogs">Blog</a></li>
-            <li><a href="https://www.karthikeya.net/faq">FAQ</a></li>
+            <li><a href="contact-us.html">Contact</a></li>
+            <li><a href="blogs.html">Blog</a></li>
+            <li><a href="#home-faq-section">FAQ</a></li>
             <li><a href="privacy-policy.html">Privacy Policy</a></li>
             <li><a href="terms-and-conditions.html">Terms &amp; Conditions</a></li>
           </ul>

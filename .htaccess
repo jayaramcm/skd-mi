@@ -1,0 +1,14 @@
+# Sri Karthikeya Developers — Clean URL Rewrites & Legacy Route Redirects (Apache / cPanel)
+Options -Indexes
+RewriteEngine On
+
+# Redirect nested legacy project routes & /faq to their active pages so relative assets always resolve cleanly
+RewriteRule ^our-projects/ongoing/?$ /ongoing-projects.html [R=301,L,NC]
+RewriteRule ^our-projects/completed/?$ /completed-projects.html [R=301,L,NC]
+RewriteRule ^faq/?$ /index.html#home-faq-section [R=301,L,NC,NE]
+
+# Clean root URLs (e.g. /blogs, /about, /contact-us) -> .html
+RewriteCond %{REQUEST_FILENAME} !-f
+RewriteCond %{REQUEST_FILENAME} !-d
+RewriteCond %{REQUEST_FILENAME}.html -f
+RewriteRule ^([a-zA-Z0-9_-]+)/?$ $1.html [L]
