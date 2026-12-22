@@ -352,7 +352,7 @@ li {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 0.625rem;
+  gap: 0.5rem;
   min-block-size: 48px;
   padding: 0.75rem 1.75rem;
   font-family: var(--font-sans);
@@ -1290,22 +1290,22 @@ li {
 /* Hero Primary CTA ("View Details" — Crisp White Pill with Brand Red Text) */
 .btn--hero-view {
   min-block-size: 50px;
-  padding: 0.75rem 2.125rem;
+  padding: 0.75rem 1.875rem;
   background-color: var(--surface-white);
   color: var(--primary);
-  border-color: var(--surface-white);
+  border: 1.5px solid var(--surface-white);
   box-shadow: 0 10px 28px rgba(0, 0, 0, 0.22);
 }
 
 /* Hero Secondary CTA ("Download Brochure" — Unified Frosted Glass Style Matching Eyebrow Pill) */
 .btn--hero-brochure {
   min-block-size: 50px;
-  padding: 0.75rem 1.75rem;
+  padding: 0.75rem 1.875rem;
   background-color: rgba(255, 255, 255, 0.14);
   backdrop-filter: blur(12px);
   -webkit-backdrop-filter: blur(12px);
   color: var(--surface-white);
-  border: 1px solid rgba(255, 255, 255, 0.28);
+  border: 1.5px solid rgba(255, 255, 255, 0.32);
   box-shadow: 0 8px 24px rgba(0, 0, 0, 0.16);
 }
 
@@ -2374,7 +2374,7 @@ li {
 
 .project-location-card:hover .project-location-card__arrow,
 .project-location-card:focus-visible .project-location-card__arrow {
-  transform: translate(2px, -2px);
+  transform: translateX(3px);
   color: var(--primary);
 }
 
@@ -2930,8 +2930,8 @@ li {
 }
 
 .carousel-nav-btn {
-  width: 42px;
-  height: 42px;
+  width: 44px;
+  height: 44px;
   border-radius: var(--radius-pill);
   border: 1.5px solid var(--gray-xs);
   background-color: var(--surface-white);
@@ -3581,6 +3581,17 @@ li {
   grid-template-columns: 1fr 1.35fr;
   gap: 0.75rem;
   box-shadow: 0 -8px 24px rgba(0, 0, 0, 0.25);
+}
+
+.mobile-sticky-bar .btn {
+  min-block-size: 44px;
+  padding: 0.625rem 1rem;
+  border-radius: var(--radius-pill);
+}
+
+.mobile-drawer__footer .btn,
+.site-modal .btn--primary {
+  border-radius: var(--radius-pill);
 }
 
 @media (min-width: 768px) {
@@ -4537,11 +4548,13 @@ li {
 .about-vm-toggle-btn {
   display: inline-flex;
   align-items: center;
-  gap: 0.4rem;
+  justify-content: center;
+  gap: 0.45rem;
   width: fit-content;
-  padding: 0.42rem 1rem;
+  min-block-size: 40px;
+  padding: 0.5rem 1.15rem;
   border-radius: var(--radius-pill);
-  border: 1px solid rgba(255, 255, 255, 0.3);
+  border: 1.5px solid rgba(255, 255, 255, 0.32);
   background: rgba(255, 255, 255, 0.14);
   backdrop-filter: blur(10px);
   -webkit-backdrop-filter: blur(10px);
@@ -4549,6 +4562,7 @@ li {
   font-family: var(--font-sans);
   font-size: 0.8125rem;
   font-weight: 700;
+  line-height: 1.2;
   cursor: pointer;
   transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease, transform 0.2s ease;
 }
@@ -5035,13 +5049,18 @@ li {
 }
 
 .aerial-bottom-zone-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
   border: none;
   background: transparent;
   color: var(--surface-white);
   font-family: var(--font-serif);
   font-size: 0.9375rem;
   font-weight: 700;
-  padding: 0.55rem 1.35rem;
+  line-height: 1.2;
+  min-block-size: 40px;
+  padding: 0.5rem 1.25rem;
   border-radius: var(--radius-pill);
   cursor: pointer;
   transition: background-color 0.25s ease, color 0.25s ease, box-shadow 0.25s ease;
@@ -5470,13 +5489,18 @@ li {
 }
 
 .floorplan-size-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
   border: none;
   background: transparent;
   color: var(--gray-lg);
   font-family: var(--font-serif);
   font-size: 0.875rem;
   font-weight: 700;
-  padding: 0.45rem 1.2rem;
+  line-height: 1.2;
+  min-block-size: 40px;
+  padding: 0.5rem 1.15rem;
   border-radius: var(--radius-pill);
   cursor: pointer;
   transition: background-color 0.25s ease, color 0.25s ease, box-shadow 0.25s ease;
@@ -5860,9 +5884,14 @@ li {
   position: absolute;
   right: 1.15rem;
   bottom: 1.15rem;
-  padding: 0.5rem 1.15rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45rem;
+  min-block-size: 42px;
+  padding: 0.55rem 1.25rem;
   border-radius: var(--radius-pill);
-  border: 1px solid rgba(255, 255, 255, 0.28);
+  border: 1.5px solid rgba(255, 255, 255, 0.32);
   background: rgba(255, 255, 255, 0.14);
   backdrop-filter: blur(12px);
   -webkit-backdrop-filter: blur(12px);
@@ -5871,6 +5900,7 @@ li {
   font-family: var(--font-sans);
   font-size: 0.8125rem;
   font-weight: 700;
+  line-height: 1.2;
   cursor: pointer;
   transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease, transform 0.2s ease;
 }
@@ -6676,6 +6706,8 @@ li {
 }
 
 .blog-card__footer .btn--outline-red {
+  min-block-size: 44px;
+  padding: 0.625rem 1.5rem;
   background: rgba(255, 255, 255, 0.14);
   border-color: rgba(255, 255, 255, 0.38);
   color: var(--surface-white);
@@ -7642,7 +7674,8 @@ body {
 
   .aerial-bottom-zone-btn {
     font-size: 0.8125rem;
-    padding: 0.4rem 0.95rem;
+    min-block-size: 38px;
+    padding: 0.45rem 1rem;
   }
 
   /* Ongoing Projects: Floor Plan Explorer on Mobile */
@@ -7656,7 +7689,8 @@ body {
   }
 
   .floorplan-controls-bar .floorplan-size-btn {
-    padding: 0.5rem 0.5rem;
+    min-block-size: 42px;
+    padding: 0.5rem 0.75rem;
     font-size: 0.78125rem;
   }
 
@@ -7684,10 +7718,11 @@ body {
     padding: 0.4rem 0.85rem;
   }
 
-  .location-map-banner__head .btn {
-    font-size: 0.78125rem;
-    padding: 0.4rem 0.9rem;
-    min-height: 36px;
+  .location-map-banner__head .btn,
+  .masterplan-card__footer .btn {
+    font-size: 0.875rem;
+    padding: 0.55rem 1.25rem;
+    min-block-size: 44px;
   }
 
   /* Completed Projects on Mobile */
@@ -7913,7 +7948,7 @@ body {
   justify-content: center;
   background-color: var(--surface-white);
   color: var(--primary);
-  border: 1px solid transparent;
+  border: 1.5px solid transparent;
 }
 
 .legal-cta-card__btn:hover {
@@ -8201,8 +8236,9 @@ a.legal-contact-item__value:hover {
 }
 
 .directions-option__arrow {
-  font-size: 1rem;
-  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
   color: var(--text-muted);
   flex-shrink: 0;
   transition: transform 0.2s ease, color 0.2s ease;

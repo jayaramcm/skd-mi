@@ -3222,7 +3222,7 @@ if (directionsLinks.length > 0) {
                 <strong>Share on WhatsApp</strong>
                 <span>Send location &amp; directions link to a chat</span>
               </span>
-              <span class="directions-option__arrow" aria-hidden="true">→</span>
+              <span class="directions-option__arrow" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"></polyline></svg></span>
             </a>
 
             <a href="${mapsUrl}" target="_blank" rel="noopener noreferrer" class="directions-option" data-directions-gmaps>
@@ -3236,7 +3236,7 @@ if (directionsLinks.length > 0) {
                 <strong>Open in Google Maps</strong>
                 <span>Get turn-by-turn navigation</span>
               </span>
-              <span class="directions-option__arrow" aria-hidden="true">→</span>
+              <span class="directions-option__arrow" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"></polyline></svg></span>
             </a>
 
             <a href="${APPLE_MAPS_URL}" target="_blank" rel="noopener noreferrer" class="directions-option" data-directions-amaps>
@@ -3249,7 +3249,7 @@ if (directionsLinks.length > 0) {
                 <strong>Open in Apple Maps</strong>
                 <span>Best for iPhone, iPad &amp; Mac</span>
               </span>
-              <span class="directions-option__arrow" aria-hidden="true">→</span>
+              <span class="directions-option__arrow" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"></polyline></svg></span>
             </a>
 
             ${
@@ -3268,7 +3268,7 @@ if (directionsLinks.length > 0) {
                 <strong>Share via Other Apps</strong>
                 <span>Choose an app on your device</span>
               </span>
-              <span class="directions-option__arrow" aria-hidden="true">→</span>
+              <span class="directions-option__arrow" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"></polyline></svg></span>
             </button>`
                 : ''
             }
@@ -3284,7 +3284,7 @@ if (directionsLinks.length > 0) {
                 <strong data-directions-copy-label>Copy Location &amp; Link</strong>
                 <span>Paste directly into WhatsApp or Messages</span>
               </span>
-              <span class="directions-option__arrow" aria-hidden="true">→</span>
+              <span class="directions-option__arrow" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"></polyline></svg></span>
             </button>
           </div>
         </div>
