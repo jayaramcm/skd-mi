@@ -3,3 +3,6 @@ smtp.config.json
 data/enquiries.json
 .env
 node_modules/
+
+# Large uncompressed raw source videos (compressed copy lives in assets/videos/)
+SKD Latest.mp4
